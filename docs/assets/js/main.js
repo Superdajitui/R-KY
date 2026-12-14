@@ -46,6 +46,36 @@
   mast.classList.add('enhanced');
   toggle.hidden = false;
 
+  // The original CTA's 10 × 8 px attraction field. Scale and the existing
+  // hover lift are CSS-driven, independent of the pointer's translation.
+  document.querySelectorAll('.pill, #copy').forEach(button => {
+    let frame = 0, x, y;
+    const release = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      button.style.removeProperty('--pull-x');
+      button.style.removeProperty('--pull-y');
+    };
+    const pull = () => {
+      frame = 0;
+      const box = button.getBoundingClientRect();
+      if (!box.width || !box.height) return release();
+      const offset = value => Math.max(-.5, Math.min(.5, value - .5));
+      button.style.setProperty('--pull-x', offset((x - box.left) / box.width) * 10 + 'px');
+      button.style.setProperty('--pull-y', offset((y - box.top) / box.height) * 8 + 'px');
+    };
+    button.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || event.buttons || !pointer.matches || !motion.matches) return;
+      x = event.clientX;
+      y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(pull);
+    });
+    button.addEventListener('pointerleave', release);
+    button.addEventListener('pointercancel', release);
+    pointer.addEventListener('change', release);
+    motion.addEventListener('change', release);
+  });
+
   // On the cover, a physical click, normal anchor navigation and Enter all
   // lead to the same portrait. Scrolling is always native; deep links skip it.
   const cover = byId('welcome');

@@ -63,7 +63,7 @@ h2{font-size:clamp(45px,5.9vw,136px);letter-spacing:-.07em;line-height:1.13;font
 .links a{display:flex;align-items:center;position:relative}
 .links a::after{position:absolute;content:"";right:0;bottom:3px;left:0;height:3px;background:var(--red);transform-origin:left;transform:scaleX(0);transition:transform .32s var(--ease)}
 .links a[aria-current]::after,.links a:hover::after{transform:scaleX(1)}
-.links a span{display:none}
+.links a [aria-hidden]{display:none}
 .available{gap:11px}
 .available i{width:9px;height:9px;border-radius:100%;background:var(--red);box-shadow:0 0 0 4px #ff512925}
 .menu-toggle{gap:11px}
@@ -207,13 +207,10 @@ html:has(#viewer[open]){overflow:hidden}
 .lost .actions{justify-content:center}
 
 @media(hover:hover) and (pointer:fine){
-  .pill:hover,.address button:hover{color:var(--ink);background:var(--red);transform:translateY(-2px)}
+  .pill:hover,.address button:hover{color:var(--ink);background:var(--red)}
   .address button:hover{color:white;background:var(--ink)}
   .feature .pill:hover{background:var(--paper)}
-  .text-link:hover .arrow,.address a:hover .arrow,.feature-image:hover .arrow{transform:translate(3px,-3px)}
-  .print:hover img,.feature-image:hover img{transform:scale(1.045)}
   .print:hover .expand,.portrait:hover .expand,.icon:hover,.project summary:hover .plus{color:var(--ink);background:var(--red);border-color:var(--red)}
-  .project summary:hover h3{transform:translateX(7px)}
 }
 
 @media(max-width:1020px){
@@ -241,9 +238,9 @@ html:has(#viewer[open]){overflow:hidden}
   .enhanced .links{position:absolute;top:100%;left:0;padding:8px var(--pad) 22px;display:none;grid-template-columns:1fr 1fr;gap:0 var(--gap);box-shadow:0 18px 30px #1111101a;max-height:calc(100svh - var(--head));overflow:auto}
   .enhanced.open .links{display:grid}
   .enhanced .links a{justify-content:flex-start;gap:.7em;font-size:20px;min-height:62px}
-  .links a span{display:inline;font-size:13px;color:#61625b}
+  .links a [aria-hidden]{display:inline;font-size:13px;color:#61625b}
   .links a::after{display:none}
-  .links a[aria-current] span{color:#ae3212}
+  .links a[aria-current] [aria-hidden]{color:#ae3212}
   .menu-toggle{display:inline-flex}
   .hero{min-height:570px;max-height:111vw}
   .portrait{height:81%;max-width:62%}
@@ -378,6 +375,13 @@ html:has(#viewer[open]){overflow:hidden}
 #hero{scroll-margin-top:-15px;outline:none}
 @media(hover:hover) and (pointer:fine){
   .cover-copy .pill:hover{background:var(--paper)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .pill:hover,.address button:hover{transform:translateY(-2px)}
+  .text-link:hover .arrow,.address a:hover .arrow,.feature-image:hover .arrow{transform:translate(3px,-3px)}
+  .print:hover img,.feature-image:hover img{transform:scale(1.045)}
+  .project summary:hover h3{transform:translateX(7px)}
+  .foot .text-link:last-child:hover .arrow{transform:translateY(-3px) rotate(-45deg)}
   .cover-bar .text-link:hover .arrow{transform:translate(3px,3px) rotate(90deg)}
   .cover-foot .text-link:hover .arrow{transform:translateY(3px) rotate(135deg)}
 }
@@ -440,4 +444,83 @@ html:has(#viewer[open]){overflow:hidden}
   .cover-copy{padding-top:2.5vh}
   .cover-copy .pill{margin-top:17px;min-height:44px;padding-block:.72em}
   .exposure{width:min(100vw,52svh);bottom:6%;right:-13%}
+}
+
+/* Desktop button springs, sampled by tools/gen-spring.mjs. The control owns
+   input; large photos and navigation labels move separately from their hit boxes.
+   Scale, translation and each icon's existing transform stay independent. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :root{
+    --sp-pop:cubic-bezier(.2,1.5,.4,1);
+    --sp-soft:cubic-bezier(.25,1.3,.5,1);
+    --sp-tap:cubic-bezier(.3,.7,.4,1);
+  }
+  @supports (transition-timing-function:linear(0,1)){
+    :root{
+      --sp-pop:linear(0,0.0657,0.2281,0.4387,0.6572,0.8542,1.0115,1.1213,1.1838,1.2051,1.1947,1.1632,1.1207,1.0757,1.0344,1.001,0.9773,0.9633,0.958,0.9595,0.9655,0.9741,0.9834,0.992,0.9991,1.0042,1.0073,1.0086,1);
+      --sp-soft:linear(0,0.0473,0.1631,0.3141,0.4752,0.6286,0.7634,0.8739,0.9585,1.0183,1.0564,1.0768,1.0835,1.0805,1.0714,1.0591,1.0456,1.0327,1.0212,1.0116,1.0043,0.999,0.9956,0.9937,0.9931,0.9932,0.9939,0.9949,1);
+    }
+  }
+
+  /* Come back in 300 ms, spring toward the target in 540 ms and compress
+     without overshoot in 120 ms. Hover and keyboard focus share a target. */
+  :is(a,button,summary){
+    --up:1.045;--down:.955;
+    --curve:cubic-bezier(.34,1.3,.64,1);
+    --duration:.3s;
+  }
+  a.brand{--up:1.05;--down:.96}
+  .links a{--up:1.16;--down:.94}
+  .icon,.menu-toggle{--up:1.08;--down:.88}
+  .caption a{display:inline-block;--up:1.07;--down:.96;transform-origin:left}
+  .intro,.address a,summary,.feature-image,.portrait{
+    --up:1.012;--down:.99;--spring:var(--sp-soft)
+  }
+  .print{--up:1.02;--down:.99;--spring:var(--sp-soft);--rise:.42s}
+  .cover-foot a,.foot .text-link{--up:1;--down:.94}
+  .cover-foot a{--down:.96}
+  :is(a,button,summary):is(:hover,:focus-visible){
+    --size:var(--up);--icon-size:1.08;
+    --curve:var(--spring,var(--sp-pop));--duration:var(--rise,.54s);
+    --icon-curve:var(--sp-pop);
+  }
+  :is(a,button,summary):active{
+    --size:var(--down);--icon-size:.88;
+    --curve:var(--sp-tap);--icon-curve:var(--sp-tap);--duration:.12s;
+  }
+  /* These selectors intentionally omit the static logotype on the cover. */
+  a.brand,.pill,.text-link,.available,.intro,.caption a,.address a,
+  button,.icon,summary,.links .nav-word,.print,.feature-image,.portrait picture{
+    scale:var(--size,none);
+    --pop:scale var(--duration) var(--curve);
+    transition:var(--pop),color .25s,background-color .25s,border-color .25s;
+  }
+  .portrait picture{transform-origin:50% 68%}
+  .pill,.address button{
+    position:relative;
+    translate:var(--pull-x,0px) var(--pull-y,0px);
+    transition:var(--pop),color .25s,background-color .25s,transform .24s,translate .35s var(--ease);
+  }
+  /* Keep edge clicks on the control when it lifts, then compresses. */
+  :is(.pill,.address button,.icon,.menu-toggle,.available,.text-link,a.brand):is(:hover,:active)::before{
+    content:"";position:absolute;inset:-7px;
+  }
+  .menu-toggle,.available,.text-link,a.brand{position:relative}
+  .cover-foot a,.foot .text-link{
+    transition:var(--pop),translate var(--duration) var(--curve);
+  }
+  .cover-foot a:is(:hover,:focus-visible){translate:0 5px}
+  .foot .text-link:is(:hover,:focus-visible){translate:0 -3px}
+  .cover-foot a:active{translate:0 1px}
+  .foot .text-link:active{translate:0 0}
+  .expand,.plus,.feature-image>span,.bio summary span{
+    scale:var(--icon-size,none);
+    transition:scale var(--duration) var(--icon-curve,var(--curve)),transform .3s,
+               color .25s,background-color .25s,border-color .25s;
+  }
+  .project summary h3{transition:transform var(--duration) var(--curve)}
+  .project summary:active h3{transform:translateX(2px)}
+  .text-link .arrow,.feature-image .arrow,.address .arrow{
+    transition:transform var(--duration) var(--icon-curve,var(--curve));
+  }
 }
