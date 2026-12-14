@@ -363,22 +363,17 @@ html:has(#viewer[open]){overflow:hidden}
   .cover-bar .monogram{width:clamp(46px,14vw,58px)}
   .foot>:nth-child(2){font-size:clamp(12px,3.55vw,14px)}
 }
-.cover-foot{font-size:clamp(14px,1.24vw,23px);font-weight:600;color:#d2d4cf}
-.cover-foot i{color:#ff7658;padding:0 .2em}
+.cover-foot{justify-content:flex-start;font-size:clamp(14px,1.24vw,23px);font-weight:600;color:#c3c4c0}
 .cover-foot .arrow{transform:rotate(135deg)}
 .cover-copy{position:relative;padding-block:8px;justify-self:start}
-.cover-copy p{font-size:clamp(18px,1.68vw,36px);line-height:1.4;font-weight:600;display:flex;align-items:center;gap:13px;margin-bottom:clamp(22px,2vw,54px)}
-.cover-copy p::before{content:"";display:block;width:11px;height:11px;background:var(--red)}
-.cover-copy h2{font-size:clamp(70px,min(8.5vw,14.2vh),209px);line-height:1.07;font-weight:900;letter-spacing:-.085em}
+.cover-copy h2{font-size:clamp(62px,min(7.65vw,13.5vh),192px);line-height:1.1;font-weight:900;letter-spacing:-.06em}
 .cover-copy .period{color:var(--red)}
 .cover-copy .pill{background:var(--red);color:var(--ink);font-size:clamp(17px,1.35vw,30px);min-height:54px;gap:1.25em;padding:1em 1.7em;margin-top:clamp(34px,4vw,80px);font-weight:600}
 .cover-copy .pill .arrow,.cover-bar .arrow{transform:rotate(90deg)}
 .cover-bar :focus-visible,.cover-copy :focus-visible,.cover-foot :focus-visible{outline-color:white}
-.exposure{position:absolute;right:-3%;top:50%;width:min(59vw,108vh);aspect-ratio:1;z-index:-1;transform:translateY(-50%);pointer-events:none}
-.exposure picture{position:absolute;inset:7%;mask-image:radial-gradient(closest-side,#000 96%,transparent 100%);background:#040504;transform:translate(var(--cx,0),var(--cy,0)) rotate(var(--turn,0deg))}
+.exposure{position:absolute;right:-2%;top:50%;width:min(58vw,106vh);opacity:.89;aspect-ratio:1;z-index:-1;transform:translateY(-50%);pointer-events:none}
+.exposure picture{position:absolute;inset:7%;mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);background:#040504;transform:translate(var(--cx,0),var(--cy,0)) rotate(var(--turn,0deg))}
 .exposure img{width:100%;height:100%;mix-blend-mode:screen}
-.exposure-scale{position:absolute;inset:0;width:100%;color:#777972;transform:rotate(calc(24deg + var(--turn,0deg)))}
-.finder{position:absolute;top:44%;left:30%;width:14%;color:var(--red);transform:translate(var(--cx,0),var(--cy,0))}
 #hero{scroll-margin-top:-15px;outline:none}
 @media(hover:hover) and (pointer:fine){
   .cover-copy .pill:hover{background:var(--paper)}
@@ -406,12 +401,10 @@ html:has(#viewer[open]){overflow:hidden}
 @media(max-width:1023px) and (orientation:portrait){
   .welcome{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:0;min-height:max(100svh,145vw)}
   .cover-bar,.cover-foot{min-height:var(--head)}
-  .cover-copy{padding-top:6vh;margin-bottom:auto}
-  .cover-copy h2{font-size:min(13.4vw,13.4svh)}
-  .cover-copy p{font-size:clamp(16px,4.5vw,23px);margin-bottom:16px;gap:10px}
-  .cover-copy p::before{width:8px;height:8px}
+  .cover-copy{padding-top:8svh;margin-bottom:auto}
+  .cover-copy h2{font-size:min(12.8vw,13svh)}
   .cover-copy .pill{margin-top:25px;min-height:49px;font-size:16px}
-  .exposure{top:auto;bottom:5.5%;width:min(112vw,55svh);right:-13%;transform:none}
+  .exposure{top:auto;bottom:6.5%;width:min(111vw,54svh);right:-8%;transform:none}
   .cover-foot{font-size:14px}
   .cover-foot .text-link,.cover-bar .text-link{font-size:14px}
 }
@@ -427,24 +420,19 @@ html:has(#viewer[open]){overflow:hidden}
   .welcome{gap:0}
   .cover-copy{padding-block:4px}
   .cover-bar,.cover-foot{min-height:48px}
-  .cover-copy p{margin-bottom:10px;font-size:15px}
   .cover-copy .pill{min-height:40px;font-size:14px;padding:.75em 1.3em;margin-top:16px}
   .portrait{height:113%;bottom:-33%;max-width:56%}
   .exposure{width:90vh}
 }
 @media(prefers-reduced-motion:no-preference){
-  .exposure picture,.finder,.focus-field svg{transition:transform .5s var(--ease)}
+  .exposure picture,.focus-field svg{transition:transform .5s var(--ease)}
   body.is-ready .exposure picture{animation:develop .82s var(--ease) both}
-  body.is-ready .finder{animation:acquire .82s var(--ease) both}
-  body.is-ready .exposure-scale{animation:dial 1.3s var(--ease) both}
 }
-@keyframes acquire{from{scale:1.45;opacity:0}to{scale:1;opacity:1}}
-@keyframes dial{from{rotate:-20deg;opacity:0}to{rotate:0deg;opacity:1}}
 
 @media(max-width:540px) and (max-height:670px) and (orientation:portrait){
   .cover-copy{padding-top:2.5vh}
   .cover-copy .pill{margin-top:17px;min-height:44px;padding-block:.72em}
-  .exposure{width:min(100vw,52svh);bottom:6%;right:-13%}
+  .exposure{width:min(100vw,52svh);bottom:8%;right:-8%}
 }
 
 /* Desktop button springs, sampled by tools/gen-spring.mjs. The control owns
@@ -686,27 +674,29 @@ body:not(.lost) main{background:var(--paper)}
   body.past-welcome .welcome:not(:focus-within){visibility:hidden}
   .welcome__ch .period{position:absolute;left:100%;top:0}
   html.motion .welcome__shards{
-  position:absolute;inset:0;z-index:-2;
-  width:100%;height:100%;display:block;pointer-events:none;
-  opacity:0;transition:opacity .8s var(--ease);
-}
-html.motion .welcome__shards.is-ready{opacity:.82}
+    position:absolute;inset:0;z-index:-2;
+    width:100%;height:100%;display:block;pointer-events:none;
+    mask-image:linear-gradient(108deg,#0002 20%,#0006 48%,#000 72%);
+    opacity:0;transition:opacity .8s var(--ease);
+  }
+  html.motion .welcome__shards.is-ready{opacity:.38}
+  @media(max-width:1023px) and (orientation:portrait){
+    html.motion .welcome__shards{mask-image:linear-gradient(165deg,#0001 28%,#000 68%)}
+  }
   html.motion .cover-copy{transform:translateY(var(--wy,0))}
   html.motion .cover-bar{opacity:0;transition:opacity .9s var(--ease) .55s}
   html.motion .cover-foot{opacity:0;transition:opacity .9s var(--ease) .8s}
-  html.motion .cover-copy>p{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease) .6s,transform .8s var(--ease) .6s}
   html.motion .welcome__line>span,html.motion .welcome__line>.period{
     opacity:0;transform:translateY(.42em) scale(.965);transform-origin:left bottom;
     transition:opacity 1s var(--ease),transform 1.15s cubic-bezier(.16,1,.3,1);
   }
   html.motion .welcome__line:nth-child(2)>*{transition-delay:.13s}
-  html.motion .is-ready :is(.cover-bar,.cover-foot,.cover-copy>p,.welcome__line>span,.welcome__line>.period){opacity:1;transform:none}
+  html.motion .is-ready :is(.cover-bar,.cover-foot,.welcome__line>span,.welcome__line>.period){opacity:1;transform:none}
   html.motion body:not(.is-ready) :is(#enter,.exposure){opacity:0}
   html.motion .is-ready #enter{animation:coverIn .9s var(--ease) .8s both}
   .cover-foot .arrow,.hero-scroll svg{animation:sway 2s infinite}
   .available i{position:relative}
   .available i::before{position:absolute;content:"";inset:0;border-radius:inherit;background:var(--red);animation:pulse 2.2s ease-out infinite}
-  .cover-copy p::before{animation:blink 1.8s infinite}
 }
 @keyframes coverIn{from{opacity:0}to{opacity:1}}
 @keyframes pulse{
@@ -714,7 +704,6 @@ html.motion .welcome__shards.is-ready{opacity:.82}
   70%{transform:scale(2.4);opacity:0}
   100%{transform:scale(2.4);opacity:0}
 }
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes sway{0%,100%{translate:0 0;opacity:.5}50%{translate:0 5px;opacity:1}}
 @keyframes breathe{
   0%,100%{transform:scale(1);opacity:.82}
@@ -730,7 +719,7 @@ html.motion .welcome__shards.is-ready{opacity:.82}
    This avoids the animation taking ownership of a hover or magnet channel. */
 @media(prefers-reduced-motion:no-preference){
   html.motion .portrait-halo{animation:breathe 7.5s ease-in-out infinite}
-  html.motion body:not(.is-hero) .hero-stage{opacity:0}
+  html.motion body:not(.is-hero):not(.hero-static) .hero-stage{opacity:0}
   body.is-hero .hero .word text{
     animation:letterUp .95s cubic-bezier(.16,1,.3,1) both;
     animation-delay:calc(.22s + var(--i,0) * .07s);

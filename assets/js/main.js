@@ -558,6 +558,25 @@
     if (getSelection()?.isCollapsed === false) return;
     $('#enter').click();
   });
+  // The welcome can be taller than the viewport. Key the stagger to the
+  // visible name band, not a fraction of the cover. A deep link or restored
+  // scroll position should paint immediately, not replay an offscreen intro.
+  const identity = $('#identity');
+  let directEntry = scrollY > 0 || (location.hash && !['#top', '#welcome'].includes(location.hash));
+  function cueHero(y, vh, coverEnd) {
+    const body = document.body.classList;
+    const entered = body.contains('is-hero') || body.contains('hero-static');
+    if (entered && y >= coverEnd) return;
+    const name = identity.getBoundingClientRect();
+    if (entered) {
+      // Re-arm only when the whole name has cleared the lower edge. This
+      // leaves small reversals and bounces within a single uninterrupted run.
+      if (name.top >= vh) body.remove('is-hero', 'hero-static');
+    } else if (name.top <= vh - Math.min(64, name.height * .38)) {
+      body.add(reduce || directEntry || name.bottom <= 0 ? 'hero-static' : 'is-hero');
+      directEntry = false;
+    }
+  }
   let lastY = 0;
   let lastSweepY = 0;
   let ticking = false;
@@ -570,7 +589,7 @@
     const leavingWelcome = y > start * 0.98;
     document.body.classList.toggle('at-welcome', !leavingWelcome);
     document.body.classList.toggle('past-welcome', y > start * 1.02);
-    if (y > start * 0.55) document.body.classList.add('is-hero');
+    cueHero(y, vh, start);
     if (welcome && !reduce && y < vh * 1.4) {
       const p = Math.min(1, y / vh);
       welcome.style.setProperty('--wy', `${(-y * 0.09).toFixed(1)}px`);
@@ -774,7 +793,7 @@
           });
         }
       }
-      const CH_AMP = .16;      // 最大放大到 1.16，与导航项一致
+      const CH_AMP = .105;     // 留出字间距，悬停时仍有弹性
       const dot = titleEl.querySelector('.period');
       if (dot && chars.length) chars.at(-1).el.append(dot);
       const CH_K = 400;          // ω²
@@ -839,8 +858,8 @@
           const lp = Math.min(1, Math.max(0, (scat - c.i * SCAT_STAGGER) / span));
           const e = lp * lp * (3 - 2 * lp);
           const ty = -e * c.h * .95;
-          const tx = e * c.sx * c.h;
-          const rot = e * c.rot;
+          const tx = e * c.sx * c.h * .44;
+          const rot = e * c.rot * .55;
           const s = c.sc * (1 - e * .16);
           const op = 1 - Math.max(0, (e - .4) / .6);
           let tf = '';
@@ -928,9 +947,9 @@
         const FACET_NX = .394903, FACET_NZ = .918723;
         const TURB = .36;
         const STRETCH = 1.034;
-        const SPEED = .34;                        // flowDistance += dt*speed*.34
+        const SPEED = .24;
         const ROLL_RATE = 2.4;
-        const SHARD_W = .0125 * 1.1 * .96;        // shardWorldSize × shardSize × detail
+        const SHARD_W = .009 * 1.1 * .96;        // shardWorldSize × shardSize × detail
         const I_RADIUS = .18 * 1.5 * 2;
         const I_STRENGTH = .5;
         const SHIFT = .36, BEND = .65;
@@ -958,7 +977,7 @@
           [0, 1, .34], [0, -1, .34], [.72, 0, 0],
         ];
         const isSmall = innerWidth < 820;
-        const PRESET = isSmall ? { count: 800, dpr: 1.5 } : { count: 2600, dpr: 2 };
+        const PRESET = isSmall ? { count: 320, dpr: 1.5 } : { count: 960, dpr: 2 };
         const DPR = Math.min(devicePixelRatio || 1, PRESET.dpr);
         const MOB_Y0 = 1.12, MOB_BOW = .45;
         const MOB_LANE = .52;                     // 竖屏下车道宽度（桌面是 1）
