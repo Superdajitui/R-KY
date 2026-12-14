@@ -1,4 +1,4 @@
-/** Render the same portrait, local fonts, artwork and layout as the website. */
+/** Render the actual wordmark, local fonts, artwork and portrait at card size. */
 import { withBrowser } from './portfolio-browser.mjs';
 
 await withBrowser({ docs:false, port:4397 }, async (browser, base) => {
@@ -7,9 +7,10 @@ await withBrowser({ docs:false, port:4397 }, async (browser, base) => {
   await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'reduce' }]);
   await page.goto(base, { waitUntil:'load' });
   await page.addStyleTag({ content:`
-    .welcome,.mast,.portrait .expand,.hero-note a,main>section:not(.hero),.foot{display:none}
+    .welcome,.mast,.note-action,main>:not(.hero),.foot{display:none}
+    html.motion body:not(.lost) main{padding:0}
     .hero{height:630px}
-    .hero h1{top:5%}
+    .hero h1{top:3.5%}
     .intro,.hero-note{bottom:11%}
     .hero-note p{font-size:36px}
   ` });

@@ -72,9 +72,9 @@
       add(button, button, button.matches('.pill,#copy') ? 1 : button.matches('.address a') ? .45 : .75);
     }
     for (const link of menu.querySelectorAll('a')) add(link, link.querySelector('.nav-word'), .64);
-    // Photo cards and disclosures have large click areas. Attract only their
+    // The project preview and disclosures have large click areas. Attract only their
     // small controls, never the entire photograph or full-width text row.
-    for (const icon of document.querySelectorAll('.expand,.feature-image>span,.plus,.bio summary span')) {
+    for (const icon of document.querySelectorAll('.feature-image>span,.plus,.bio summary span')) {
       add(icon, icon, .75);
     }
 
@@ -293,9 +293,18 @@
       return;
     }
     if (viewer.open) {
+      const trigger = origin || photos[selected];
       viewer.close();
-      (origin || photos[selected]).focus({ preventScroll:true });
       origin = null;
+      trigger.focus({ preventScroll:true });
+      // A history traversal can focus the previous hash after popstate. Only
+      // restore this opener if focus hasn't moved to another control since.
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (!viewer.open && (active === target || active === document.body)) {
+          trigger.focus({ preventScroll:true });
+        }
+      });
     }
     if (target?.matches('.project') && !target.open) target.open = true;
     schedule();

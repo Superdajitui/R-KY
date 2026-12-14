@@ -75,19 +75,24 @@ h2{font-size:clamp(45px,5.9vw,136px);letter-spacing:-.07em;line-height:1.13;font
 
 /* One photographic cover; the light trail moves independently of the sitter. */
 .hero{position:relative;isolation:isolate;overflow:hidden;height:calc(100vh - var(--head));height:calc(100svh - var(--head));min-height:540px;max-height:80vw;background:var(--paper)}
-.hero h1{position:absolute;inset:2% 3.8% auto;height:43%;z-index:-2;transform:translateY(var(--type-y,0))}
-.word{width:100%;height:100%;font-family:var(--display);font-size:380px;font-weight:400;letter-spacing:-10px;fill:var(--ink);overflow:visible}
+/* Each word has its own native SVG advance table. Both animate on the same
+   beat; the open middle leaves clear space above the portrait. */
+.hero h1{
+  position:absolute;inset:3.5% 4.2% auto;height:min(12.5vw,21.8%);z-index:-2;
+  display:grid;grid-template-columns:1fr 1.1fr;column-gap:min(22.5vw,31.5vh);
+}
+.word{display:block;min-width:0;width:100%;height:100%;font-family:var(--display);font-size:380px;font-weight:400;fill:var(--ink);overflow:visible}
+.word:last-child{fill:var(--red)}
+[data-view]{cursor:zoom-in}
+@media(max-width:740px) and (orientation:portrait){
+  .hero h1{inset:2% 4.3% auto;height:20%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));row-gap:3%}
+}
 .focus-field{position:absolute;width:min(74%,128vh);top:53%;left:50%;z-index:-1;transform:translate(-50%,-50%) rotate(-14deg);color:var(--red);pointer-events:none}
 .focus-field svg{width:100%;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--angle,0deg));transform-origin:center}
 .portrait{position:absolute;left:50%;bottom:0;height:83%;max-width:62%;aspect-ratio:1115 / 1400;transform:translateX(-50%);display:flex;align-items:end}
 .portrait picture{width:100%}
 .portrait img{width:100%;max-height:100%;object-fit:contain;object-position:bottom}
 .portrait:focus-visible{outline-offset:-6px}
-.expand{position:absolute;display:block;width:44px;height:44px;background:var(--paper);border-radius:100%;color:var(--ink);transition:color .25s,background .25s}
-.expand::before,.expand::after{position:absolute;content:"";width:14px;height:2px;background:currentColor;top:21px;left:15px}
-.expand::after{transform:rotate(90deg)}
-.portrait .expand{right:12%;bottom:14%;background:#18191ac9;border:1px solid #ffffff8c;color:#fff}
-.portrait .expand::before,.portrait .expand::after{top:20px;left:14px}
 .intro,.hero-note{position:absolute;bottom:8%;max-width:26%;z-index:1}
 .intro{left:var(--pad)}
 .hero-name{font-weight:900;line-height:1.1;letter-spacing:-.08em;font-size:clamp(52px,5.6vw,125px)}
@@ -123,13 +128,12 @@ h2{font-size:clamp(45px,5.9vw,136px);letter-spacing:-.07em;line-height:1.13;font
 /* Three contact prints, each with its own deep link. */
 .passions-head{align-items:end}
 .passions-head>p{justify-self:end;color:var(--muted);font-size:clamp(17px,1.55vw,33px);line-height:1.65;font-weight:600;margin-bottom:.4em}
-.frames{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:clamp(17px,2.1vw,48px);margin-top:clamp(45px,5vw,100px)}
+.frames{--frame-gap:clamp(17px,2.1vw,48px);display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:var(--frame-gap);margin-top:clamp(45px,5vw,100px)}
 .frame{min-width:0}
 .frame:nth-child(2){margin-top:5vw}
 .print,.feature-image{position:relative;display:block;isolation:isolate;overflow:hidden;background:#111}
 .print{aspect-ratio:1}
 .print img,.feature-image img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
-.print .expand{right:16px;bottom:16px}
 .caption h3{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin:clamp(19px,2vw,38px) 0 14px;font-size:clamp(28px,2.75vw,62px);font-weight:800;letter-spacing:-.06em}
 .caption h3 span[lang]{font-weight:600;color:var(--muted);font-size:clamp(14px,1.1vw,23px);letter-spacing:-.025em}
 .caption p,.feature-copy>p:not(.medium),.project-body p,.contact-body p,.lost main>p:not(.lost-number){line-height:1.78;font-size:clamp(16px,1.27vw,25px)}
@@ -210,7 +214,7 @@ html:has(#viewer[open]){overflow:hidden}
   .pill:hover,.address button:hover{color:var(--ink);background:var(--red)}
   .address button:hover{color:white;background:var(--ink)}
   .feature .pill:hover{background:var(--paper)}
-  .print:hover .expand,.portrait:hover .expand,.icon:hover,.project summary:hover .plus{color:var(--ink);background:var(--red);border-color:var(--red)}
+  .icon:hover,.project summary:hover .plus{color:var(--ink);background:var(--red);border-color:var(--red)}
 }
 
 @media(max-width:1020px){
@@ -244,7 +248,6 @@ html:has(#viewer[open]){overflow:hidden}
   .menu-toggle{display:inline-flex}
   .hero{min-height:570px;max-height:111vw}
   .portrait{height:81%;max-width:62%}
-  .hero h1{height:34%}
   .intro,.hero-note{max-width:30%;bottom:6%}
   .hero-note p{font-size:20px}
   .hero-note .pill{font-size:14px;padding:.8em 1em;min-height:44px}
@@ -269,9 +272,7 @@ html:has(#viewer[open]){overflow:hidden}
 @media(max-width:740px){
   :root{--pad:5.6vw}
   .hero{height:calc(100svh - var(--head));min-height:590px;max-height:176vw}
-  .hero h1{inset:3% 4.3% auto;height:22.5%}
   .portrait{bottom:0;width:min(100%,80svh);height:auto;max-width:none}
-  .portrait .expand{right:9%;bottom:24%}
   .hero-stage::after{position:absolute;inset:auto 0 0;height:26%;content:"";background:linear-gradient(0deg,#111310f2 0%,#1416139a 53%,transparent);pointer-events:none}
   .intro,.hero-note{bottom:5%;color:white;max-width:none}
   .hero-note p{display:none}
@@ -289,8 +290,12 @@ html:has(#viewer[open]){overflow:hidden}
   .passions-head{grid-template-columns:1fr}
   .passions-head>p{display:none}
   .frames{grid-template-columns:1fr;gap:48px}
+  /* On a single track, read the title and note before opening the print.
+     Keep the same links; Tab and assistive traversal follow the visual order. */
+  .frame{display:flex;flex-direction:column;gap:19px;reading-flow:flex-visual}
   .frame:nth-child(2){margin:0}
-  .print .expand{bottom:13px;right:13px}
+  .frame .caption{order:-1}
+  .frame .caption h3{margin-top:0}
   .frame .caption p{max-width:100%}
   .project summary,.project-body{grid-template-columns:34px minmax(0,1fr) 40px;gap:6px}
   .tools{grid-area:2/2}
@@ -323,10 +328,9 @@ html:has(#viewer[open]){overflow:hidden}
 @media(orientation:landscape) and (max-height:560px){
   :root{--head:54px}
   .hero{height:calc(100svh - var(--head));min-height:310px;max-height:none}
-  .hero h1{inset:1% 5% auto;height:42%}
   .portrait{height:85%;width:auto;max-width:52%}
   .intro,.hero-note{color:var(--ink);bottom:8%}
-  .hero-stage::after,.portrait .expand{display:none}
+  .hero-stage::after{display:none}
   .hero-name{font-size:clamp(34px,5.2vw,48px)}
   .hero-note p{display:none}
   .hero-note .pill{font-size:14px}
@@ -352,6 +356,13 @@ html:has(#viewer[open]){overflow:hidden}
 .welcome{isolation:isolate;position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:0 var(--pad);display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:32px;background:#040504;color:var(--paper)}
 .cover-bar,.cover-foot{display:flex;justify-content:space-between;align-items:center;min-height:calc(var(--head) + 16px);gap:18px}
 .cover-bar .brand span{display:block;border-color:#777872;letter-spacing:-.04em;font-weight:600}
+@media(max-width:430px){
+  .welcome .cover-bar{gap:8px}
+  .cover-bar .brand{gap:clamp(8px,2.5vw,11px)}
+  .cover-bar .brand span{font-size:clamp(13px,3.9vw,16px);padding-left:clamp(7px,2.3vw,11px)}
+  .cover-bar .monogram{width:clamp(46px,14vw,58px)}
+  .foot>:nth-child(2){font-size:clamp(12px,3.55vw,14px)}
+}
 .cover-foot{font-size:clamp(14px,1.24vw,23px);font-weight:600;color:#d2d4cf}
 .cover-foot i{color:#ff7658;padding:0 .2em}
 .cover-foot .arrow{transform:rotate(135deg)}
@@ -383,12 +394,10 @@ html:has(#viewer[open]){overflow:hidden}
 }
 @media(min-width:821px){
   .portrait{height:113%;bottom:-33%;max-width:65%}
-  .portrait .expand{right:8%;bottom:32%}
 }
 @media(min-width:741px) and (max-width:1030px) and (orientation:portrait){
   .hero{min-height:0;max-height:89vw}
   .portrait{height:108%;bottom:-30%;max-width:none;width:auto}
-  .portrait .expand{right:11%;bottom:32%}
   .hero-note .pill{font-size:14px;padding:.8em 1em}
   .hero-name{font-size:5.2vw}
   .roles{font-size:13px}
@@ -411,7 +420,6 @@ html:has(#viewer[open]){overflow:hidden}
   .portrait{height:77%;bottom:0;width:auto;max-width:none;min-width:100%}
   .portrait picture{height:100%}
   .portrait img{height:100%;object-fit:cover;object-position:center 8%}
-  .portrait .expand{bottom:26%;right:max(10%,calc((100% - 85vw)/2))}
   .hero-stage::after{height:28%;background:linear-gradient(0deg,#151714 0%,#141613ab 56%,transparent)}
 }
 @media(orientation:landscape) and (max-height:560px){
@@ -497,7 +505,7 @@ html:has(#viewer[open]){overflow:hidden}
   .foot .text-link:is(:hover,:focus-visible){translate:0 -3px}
   .cover-foot a:active{translate:0 1px}
   .foot .text-link:active{translate:0 0}
-  .expand,.plus,.feature-image>span,.bio summary span{scale:var(--icon-size,none)}
+  .plus,.feature-image>span,.bio summary span{scale:var(--icon-size,none)}
   /* A stationary focus / click target surrounds a moving ink layer. Hold the
      original box, margins and padding, including near the edge of a button. */
   .magnet{
@@ -540,7 +548,7 @@ html:has(#viewer[open]){overflow:hidden}
   .cover-foot .magnet:active{--lift-button:1px}
   .foot .magnet.text-link:is(:hover,:focus-visible){--lift-button:-3px}
   .foot .magnet.text-link:active{--lift-button:0px}
-  .links .nav-word,.expand,.plus,.feature-image>span,.bio summary span{
+  .links .nav-word,.plus,.feature-image>span,.bio summary span{
     pointer-events:none;
     translate:var(--pull-x,0px) var(--pull-y,0px);
     transition:scale var(--duration) var(--icon-curve,var(--curve)),translate .28s var(--ease),
@@ -729,7 +737,6 @@ html.motion .welcome__shards.is-ready{opacity:.82}
   }
   body.is-hero .hero-name{animation:nameIn 1.15s cubic-bezier(.16,1,.3,1) .5s both}
   body.is-hero .portrait picture{animation:portraitIn 1.45s cubic-bezier(.16,1,.3,1) .34s both}
-  body.is-hero .portrait .expand{animation:fadeUp .85s var(--ease) .76s both}
   body.is-hero .roles{animation:fadeUp .9s var(--ease) .1s both}
   body.is-hero .hero-note>p{animation:fadeUp .85s var(--ease) .62s both}
   body.is-hero .note-action{animation:fadeUp .85s var(--ease) .9s both}
@@ -762,8 +769,15 @@ html.motion .welcome__shards.is-ready{opacity:.82}
   html.motion .caption p{transform:translate3d(0,calc((1 - var(--p,1)) * 8px),0)}
 }
 @media(min-width:1001px) and (prefers-reduced-motion:no-preference){
-  html.motion .frame .caption{transform:translate3d(calc((1 - var(--p,1)) * -28px * var(--dir)),0,0)}
-  html.motion .frame .print{translate:calc((1 - var(--p,1)) * 28px * var(--dir)) 0;transition:translate .7s var(--ease),scale var(--duration,.3s) var(--curve,var(--ease))}
+  /* Two adjacent cards approach from opposite directions. Let each use
+     strictly less than half the gutter, reserving space for the hover spring.
+     Continue the motion inside the existing cropped 107% image; 3.2% stays
+     within its 3.5% overscan. The caption and photo keep independent timing. */
+  html.motion .frames{--travel:clamp(0px,calc(var(--frame-gap) * .5 - max(5px,.45vw)),28px)}
+  html.motion .frame{--sweep:calc((1 - var(--p,1)) * var(--dir))}
+  html.motion .frame .caption{transform:translate3d(calc(-1 * var(--sweep) * var(--travel)),0,0)}
+  html.motion .frame .print{translate:calc(var(--sweep) * var(--travel)) 0;transition:translate .7s var(--ease),scale var(--duration,.3s) var(--curve,var(--ease))}
+  html.motion .frame .print img{translate:calc(var(--sweep) * min(3.2%,28px - var(--travel))) 0}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   html.motion .print:hover img{scale:1.045}
@@ -822,7 +836,6 @@ body.at-welcome .mast:not(.open):not(:has(:focus-visible)){transform:translateY(
   .note-action{flex-direction:column-reverse;align-items:flex-end}
   .hero-scroll{background:#17181690}
   .hero-note .hero-scroll{color:var(--paper)}
-  .portrait .expand{bottom:max(26%,calc(118px + 5svh))}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .hero-scroll{--up:1;--down:.96}
