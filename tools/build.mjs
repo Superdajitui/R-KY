@@ -76,7 +76,7 @@ async function walk(dir) {
 
 for (const item of INCLUDE) {
   const src = path.join(ROOT, item);
-  if (!existsSync(src)) { console.warn(`  ⚠ 缺少 ${item}，已跳过`); continue; }
+  if (!existsSync(src)) throw new Error(`缺少必须的发布资源: ${item}`);
   await cp(src, path.join(DIST, item), { recursive: true });
 }
 
@@ -268,7 +268,7 @@ async function scan(dir) {
 }
 await scan(DIST);
 if (bad === 0) console.log('  ✓ 未发现指向根目录的绝对路径，可安全部署到子路径');
-else console.log(`  ✗ 发现 ${bad} 处绝对路径，部署到子路径会 404，必须改成相对路径`);
+else throw new Error(`发现 ${bad} 处绝对路径，部署到子路径会 404，必须改成相对路径`);
 
 console.log(`\n生产包已就绪: ${DIST}`);
 console.log('下一步: 双击根目录的 deploy-github.bat 一键发布到 GitHub Pages\n');
