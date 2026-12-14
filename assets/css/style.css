@@ -89,9 +89,24 @@ h2{font-size:clamp(45px,5.9vw,136px);letter-spacing:-.07em;line-height:1.13;font
 }
 .focus-field{position:absolute;width:min(74%,128vh);top:53%;left:50%;z-index:-1;transform:translate(-50%,-50%) rotate(-14deg);color:var(--red);pointer-events:none}
 .focus-field svg{width:100%;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--angle,0deg));transform-origin:center}
-.portrait{position:absolute;left:50%;bottom:0;height:83%;max-width:62%;aspect-ratio:1115 / 1400;transform:translateX(-50%);display:flex;align-items:end}
-.portrait picture{width:100%}
-.portrait img{width:100%;max-height:100%;object-fit:contain;object-position:bottom}
+/* Match the original full-length, uncropped master. The name sits above
+   the hairline even when the tablet's hero is shorter than the viewport. */
+.portrait{
+  --portrait-height:min(72vh,740px);
+  position:absolute;left:50%;top:max(min(19%,16vw),100% - var(--portrait-height));
+  height:var(--portrait-height);aspect-ratio:1115 / 1400;transform:translateX(-50%);
+}
+@supports(height:100svh){.portrait{--portrait-height:min(72svh,740px)}}
+.portrait picture,.portrait img{width:100%;height:100%}
+.portrait img{object-fit:contain}
+/* Narrow tablet heroes put the side captions beside the shoulders.
+   Feather only the shirt at those edges; leave the entire head intact. */
+@media(min-width:741px) and (max-width:1300px) and (max-aspect-ratio:4/3){
+  .portrait img{
+    mask-image:linear-gradient(#000 54%,transparent 65%),
+      radial-gradient(ellipse 31vw 64% at 50% 100%,#000 70%,transparent 100%);
+  }
+}
 .portrait:focus-visible{outline-offset:-6px}
 .intro,.hero-note{position:absolute;bottom:8%;max-width:26%;z-index:1}
 .intro{left:var(--pad)}
@@ -247,7 +262,10 @@ html:has(#viewer[open]){overflow:hidden}
   .links a[aria-current] [aria-hidden]{color:#ae3212}
   .menu-toggle{display:inline-flex}
   .hero{min-height:570px;max-height:111vw}
-  .portrait{height:81%;max-width:62%}
+  .portrait{--portrait-height:54vh;max-height:108%;top:max(18%,min(24vh - var(--head),100% - var(--portrait-height)))}
+  @supports(height:100svh){
+    .portrait{--portrait-height:54svh;top:max(18%,min(24svh - var(--head),100% - var(--portrait-height)))}
+  }
   .intro,.hero-note{max-width:30%;bottom:6%}
   .hero-note p{font-size:20px}
   .hero-note .pill{font-size:14px;padding:.8em 1em;min-height:44px}
@@ -272,7 +290,6 @@ html:has(#viewer[open]){overflow:hidden}
 @media(max-width:740px){
   :root{--pad:5.6vw}
   .hero{height:calc(100svh - var(--head));min-height:590px;max-height:176vw}
-  .portrait{bottom:0;width:min(100%,80svh);height:auto;max-width:none}
   .hero-stage::after{position:absolute;inset:auto 0 0;height:26%;content:"";background:linear-gradient(0deg,#111310f2 0%,#1416139a 53%,transparent);pointer-events:none}
   .intro,.hero-note{bottom:5%;color:white;max-width:none}
   .hero-note p{display:none}
@@ -328,7 +345,6 @@ html:has(#viewer[open]){overflow:hidden}
 @media(orientation:landscape) and (max-height:560px){
   :root{--head:54px}
   .hero{height:calc(100svh - var(--head));min-height:310px;max-height:none}
-  .portrait{height:85%;width:auto;max-width:52%}
   .intro,.hero-note{color:var(--ink);bottom:8%}
   .hero-stage::after{display:none}
   .hero-name{font-size:clamp(34px,5.2vw,48px)}
@@ -387,12 +403,8 @@ html:has(#viewer[open]){overflow:hidden}
   .cover-bar .text-link:hover .arrow{transform:translate(3px,3px) rotate(90deg)}
   .cover-foot .text-link:hover .arrow{transform:translateY(3px) rotate(135deg)}
 }
-@media(min-width:821px){
-  .portrait{height:113%;bottom:-33%;max-width:65%}
-}
 @media(min-width:741px) and (max-width:1030px) and (orientation:portrait){
   .hero{min-height:0;max-height:89vw}
-  .portrait{height:108%;bottom:-30%;max-width:none;width:auto}
   .hero-note .pill{font-size:14px;padding:.8em 1em}
   .hero-name{font-size:5.2vw}
   .roles{font-size:13px}
@@ -410,9 +422,7 @@ html:has(#viewer[open]){overflow:hidden}
 }
 @media(max-width:740px) and (orientation:portrait){
   .hero{max-height:199vw;min-height:min(157vw,max(112vw,calc(100svh - var(--head))))}
-  .portrait{height:77%;bottom:0;width:auto;max-width:none;min-width:100%}
-  .portrait picture{height:100%}
-  .portrait img{height:100%;object-fit:cover;object-position:center 8%}
+  .portrait{top:23%;max-height:77%}
   .hero-stage::after{height:28%;background:linear-gradient(0deg,#151714 0%,#141613ab 56%,transparent)}
 }
 @media(orientation:landscape) and (max-height:560px){
@@ -421,7 +431,6 @@ html:has(#viewer[open]){overflow:hidden}
   .cover-copy{padding-block:4px}
   .cover-bar,.cover-foot{min-height:48px}
   .cover-copy .pill{min-height:40px;font-size:14px;padding:.75em 1.3em;margin-top:16px}
-  .portrait{height:113%;bottom:-33%;max-width:56%}
   .exposure{width:90vh}
 }
 @media(prefers-reduced-motion:no-preference){
