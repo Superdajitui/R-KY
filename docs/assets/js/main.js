@@ -6,6 +6,7 @@
   const mast = byId('nav');
   const menu = byId('menu');
   const toggle = byId('burger');
+  const menuLabel = toggle.firstElementChild;
   const hero = byId('hero');
   const narrow = matchMedia('(max-width:820px)');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -20,7 +21,7 @@
   function menuState(open, restoreFocus = false) {
     mast.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.firstElementChild.textContent = open ? '收起' : '菜单';
+    menuLabel.textContent = open ? '收起' : '菜单';
     if (open) menu.querySelector('a').focus({ preventScroll:true });
     else if (restoreFocus) toggle.focus({ preventScroll:true });
   }
@@ -46,35 +47,137 @@
   mast.classList.add('enhanced');
   toggle.hidden = false;
 
-  // The original CTA's 10 × 8 px attraction field. Scale and the existing
-  // hover lift are CSS-driven, independent of the pointer's translation.
-  document.querySelectorAll('.pill, #copy').forEach(button => {
-    let frame = 0, x, y;
-    const release = () => {
+  // Keep the link/button itself at its original coordinates. Only the painted
+  // face moves, so attraction cannot trigger its own :hover or move a hit box.
+  const desktop = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  function installMagnets() {
+    const field = 26;
+    const modal = byId('viewer');
+    const abort = new AbortController();
+    const { signal } = abort;
+    const targets = [];
+    const add = (hit, face, strength = 1) => targets.push({ hit, face, strength });
+    const buttons = document.querySelectorAll(
+      '.pill,.text-link,a.brand,.available,.menu-toggle,.caption a,.address a,#copy,.icon'
+    );
+    for (const button of buttons) {
+      const face = document.createElement('span');
+      face.className = 'button-face';
+      face.append(...button.childNodes);
+      button.append(face);
+      button.classList.add('magnet');
+      add(button, button, button.matches('.pill,#copy') ? 1 : button.matches('.address a') ? .45 : .75);
+    }
+    for (const link of menu.querySelectorAll('a')) add(link, link.querySelector('.nav-word'), .64);
+    // Photo cards and disclosures have large click areas. Attract only their
+    // small controls, never the entire photograph or full-width text row.
+    for (const icon of document.querySelectorAll('.expand,.feature-image>span,.plus,.bio summary span')) {
+      add(icon, icon, .75);
+    }
+
+    let active = null, frame = 0, x, y, boxes;
+    const clear = () => {
+      if (active) {
+        active.face.style.removeProperty('--pull-x');
+        active.face.style.removeProperty('--pull-y');
+      }
+      active = null;
+    };
+    const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      button.style.removeProperty('--pull-x');
-      button.style.removeProperty('--pull-y');
+      boxes = null;
+      clear();
     };
-    const pull = () => {
+    function measure() {
+      const visible = [];
+      for (const target of targets) {
+        const { hit } = target;
+        if (modal.open && !modal.contains(hit)) continue;
+        const rect = hit.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.top > innerHeight || rect.bottom < 0) continue;
+        visible.push({ ...target, rect });
+      }
+      return visible;
+    }
+    function pull() {
       frame = 0;
-      const box = button.getBoundingClientRect();
-      if (!box.width || !box.height) return release();
-      const offset = value => Math.max(-.5, Math.min(.5, value - .5));
-      button.style.setProperty('--pull-x', offset((x - box.left) / box.width) * 10 + 'px');
-      button.style.setProperty('--pull-y', offset((y - box.top) / box.height) * 8 + 'px');
-    };
-    button.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || event.buttons || !pointer.matches || !motion.matches) return;
-      x = event.clientX;
-      y = event.clientY;
+      // Read resting hit boxes once per layout, never chase the animated face.
+      if (!boxes) boxes = measure();
+      let next = null, nearest = field, best = field;
+      for (const item of boxes) {
+        const r = item.rect;
+        const dx = Math.max(r.left - x, 0, x - r.right);
+        const dy = Math.max(r.top - y, 0, y - r.bottom);
+        if (dx >= field || dy >= field) continue;
+        const distance = Math.hypot(dx, dy);
+        const bias = item === active && distance > 0 ? Math.min(distance * .5, 1.5) : 0;
+        if (distance >= field || distance - bias >= best) continue;
+        const at = document.elementFromPoint(
+          Math.max(0, Math.min(innerWidth - 1, r.left + r.width / 2)),
+          Math.max(0, Math.min(innerHeight - 1, r.top + r.height / 2))
+        );
+        const control = item.hit.closest('a,button,summary');
+        if (!control.contains(at)) continue; // e.g. behind the sticky header
+        best = distance - bias;
+        nearest = distance;
+        next = item;
+      }
+      if (next !== active) clear();
+      if (!next) return;
+      active = next;
+      const r = next.rect;
+      const t = 1 - nearest / field;
+      const gain = next.strength * t * t * (3 - 2 * t);
+      const axis = v => Math.max(-1, Math.min(1, 2 * v - 1));
+      next.face.style.setProperty('--pull-x', (5 * gain * axis((x - r.left) / r.width)).toFixed(2) + 'px');
+      next.face.style.setProperty('--pull-y', (4 * gain * axis((y - r.top) / r.height)).toFixed(2) + 'px');
+    }
+    function track(e) {
+      if (e.pointerType !== 'mouse') return reset();
+      if (e.buttons) return;
+      x = e.clientX;
+      y = e.clientY;
       if (!frame) frame = requestAnimationFrame(pull);
-    });
-    button.addEventListener('pointerleave', release);
-    button.addEventListener('pointercancel', release);
-    pointer.addEventListener('change', release);
-    motion.addEventListener('change', release);
-  });
+    }
+    document.addEventListener('pointermove', track, { passive:true, signal });
+    document.addEventListener('pointerup', track, { passive:true, signal });
+    document.addEventListener('pointerout', e => {
+      if (!e.relatedTarget) reset();
+    }, { signal });
+    document.addEventListener('pointerleave', reset, { signal });
+    document.addEventListener('pointercancel', reset, { signal });
+    document.addEventListener('keydown', reset, { signal });
+    document.addEventListener('visibilitychange', reset, { signal });
+    document.addEventListener('scroll', e => {
+      // A photo deep link may still be scrolling the page underneath its modal.
+      if (!modal.open || modal.contains(e.target)) reset();
+    }, { capture:true, passive:true, signal });
+    document.addEventListener('click', reset, { capture:true, signal });
+    document.addEventListener('toggle', reset, { capture:true, signal });
+    document.addEventListener('close', reset, { capture:true, signal });
+    window.addEventListener('resize', reset, { signal });
+    window.addEventListener('blur', reset, { signal });
+    const layout = new ResizeObserver(() => { boxes = null; });
+    for (const el of document.querySelectorAll('main,section,#menu,#copy')) layout.observe(el);
+    return () => {
+      reset();
+      abort.abort();
+      layout.disconnect();
+      for (const button of buttons) {
+        const face = button.firstElementChild;
+        face.replaceWith(...face.childNodes);
+        button.classList.remove('magnet');
+      }
+    };
+  }
+  let uninstall;
+  function syncMagnets() {
+    uninstall?.();
+    uninstall = desktop.matches ? installMagnets() : null;
+  }
+  desktop.addEventListener('change', syncMagnets);
+  syncMagnets();
 
   // On the cover, a physical click, normal anchor navigation and Enter all
   // lead to the same portrait. Scrolling is always native; deep links skip it.
@@ -255,19 +358,19 @@
     clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(address.href.slice(7));
-      copy.textContent = '已复制';
+      (copy.firstElementChild || copy).textContent = '已复制';
       status.textContent = '邮箱地址已复制。';
     } catch {
       const range = document.createRange();
-      range.selectNodeContents(address.firstChild);
+      range.selectNodeContents((address.querySelector('.button-face') || address).firstChild);
       const selection = getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      copy.textContent = '已选中，请复制';
+      (copy.firstElementChild || copy).textContent = '已选中，请复制';
       status.textContent = '长按选中的地址或使用复制快捷键。';
     }
     reset = setTimeout(() => {
-      copy.textContent = '复制邮箱';
+      (copy.firstElementChild || copy).textContent = '复制邮箱';
       status.textContent = '';
     }, 3600);
   });

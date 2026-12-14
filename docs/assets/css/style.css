@@ -496,27 +496,65 @@ html:has(#viewer[open]){overflow:hidden}
     transition:var(--pop),color .25s,background-color .25s,border-color .25s;
   }
   .portrait picture{transform-origin:50% 68%}
-  .pill,.address button{
-    position:relative;
-    translate:var(--pull-x,0px) var(--pull-y,0px);
-    transition:var(--pop),color .25s,background-color .25s,transform .24s,translate .35s var(--ease);
-  }
-  /* Keep edge clicks on the control when it lifts, then compresses. */
-  :is(.pill,.address button,.icon,.menu-toggle,.available,.text-link,a.brand):is(:hover,:active)::before{
-    content:"";position:absolute;inset:-7px;
-  }
   .menu-toggle,.available,.text-link,a.brand{position:relative}
-  .cover-foot a,.foot .text-link{
+  .cover-foot a:not(.magnet),.foot .text-link:not(.magnet){
     transition:var(--pop),translate var(--duration) var(--curve);
   }
   .cover-foot a:is(:hover,:focus-visible){translate:0 5px}
   .foot .text-link:is(:hover,:focus-visible){translate:0 -3px}
   .cover-foot a:active{translate:0 1px}
   .foot .text-link:active{translate:0 0}
-  .expand,.plus,.feature-image>span,.bio summary span{
-    scale:var(--icon-size,none);
-    transition:scale var(--duration) var(--icon-curve,var(--curve)),transform .3s,
-               color .25s,background-color .25s,border-color .25s;
+  .expand,.plus,.feature-image>span,.bio summary span{scale:var(--icon-size,none)}
+  /* A stationary focus / click target surrounds a moving ink layer. Hold the
+     original box, margins and padding, including near the edge of a button. */
+  .magnet{
+    --pull:var(--pull-x,0px) var(--pull-y,0px);
+    --pull-time:.28s;
+    position:relative;
+    isolation:isolate;
+    scale:none!important;
+    translate:none!important;
+    transform:none!important;
+    background:transparent!important;
+    border-color:transparent!important;
+  }
+  .magnet>.button-face{
+    display:inline-flex;align-items:center;justify-content:inherit;gap:inherit;
+    padding:0;border:0;pointer-events:none;
+  }
+  .caption .button-face,.icon .button-face,#copy .button-face{display:block}
+  .magnet>.button-face,.magnet::before{
+    scale:var(--size,none);
+    translate:var(--pull);
+    transform:translateY(var(--lift-button,0px));
+    transition:var(--pop),translate var(--pull-time) var(--ease),
+               transform var(--duration) var(--curve),color .25s,background-color .25s,border-color .25s;
+    pointer-events:none;
+  }
+  .magnet:is(.pill,.icon,#copy)::before{
+    position:absolute;content:"";inset:0;z-index:-1;border-radius:inherit;
+    background:var(--fill,transparent);
+  }
+  .magnet:is(.icon,#copy)::before{inset:-1px;border:1px solid var(--rim,currentColor)}
+  .magnet.icon{--rim:#87877f}
+  .magnet.pill{--fill:var(--ink)}
+  .cover-copy .magnet.pill,.feature .magnet.pill{--fill:var(--red)}
+  .magnet:is(.icon,.pill):hover{--fill:var(--red);--rim:var(--red)}
+  .cover-copy .magnet.pill:hover,.feature .magnet.pill:hover{--fill:var(--paper)}
+  .magnet:is(#copy,.pill):hover{--lift-button:-2px}
+  #copy.magnet:hover{--fill:var(--ink)}
+  .cover-foot .magnet:is(:hover,:focus-visible){--lift-button:5px}
+  .cover-foot .magnet:active{--lift-button:1px}
+  .foot .magnet.text-link:is(:hover,:focus-visible){--lift-button:-3px}
+  .foot .magnet.text-link:active{--lift-button:0px}
+  .links .nav-word,.expand,.plus,.feature-image>span,.bio summary span{
+    pointer-events:none;
+    translate:var(--pull-x,0px) var(--pull-y,0px);
+    transition:scale var(--duration) var(--icon-curve,var(--curve)),translate .28s var(--ease),
+               transform .3s,color .25s,background-color .25s,border-color .25s;
+  }
+  @media(max-width:740px) and (orientation:portrait){
+    .hero-note .magnet.pill{--fill:var(--red)}
   }
   .project summary h3{transition:transform var(--duration) var(--curve)}
   .project summary:active h3{transform:translateX(2px)}
