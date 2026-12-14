@@ -261,16 +261,67 @@
   const viewer = byId('viewer');
   const image = byId('view-image');
   const hasDialog = typeof viewer.showModal === 'function';
+  // The browser picks a slot from srcset, but a failed request does not make it
+  // try another slot. Keep the site's own candidates for the thumbnail and dialog.
+  const variants = new Map();
+  for (const img of document.querySelectorAll('picture img, .print img')) {
+    const picture = img.closest('picture');
+    const sources = picture ? [...picture.querySelectorAll('source')] : [img];
+    const urls = new Set([img.src]);
+    for (const source of sources) {
+      for (const slot of source.srcset.split(',')) {
+        const path = slot.trim().split(/\s+/)[0];
+        if (path) urls.add(new URL(path, document.baseURI).href);
+      }
+    }
+    variants.set(img, [...urls]);
+    function recover() {
+      if (!img.complete || img.naturalWidth) return;
+      urls.delete(img.currentSrc || img.src);
+      const [next] = urls;
+      if (next) {
+        urls.delete(next);
+        if (picture) sources.forEach(source => source.remove());
+        img.removeAttribute('srcset');
+        img.src = next;
+        return;
+      }
+      const link = img.closest('.portrait');
+      if (!link || link.classList.contains('unavailable')) return;
+      link.classList.add('unavailable');
+      const notice = document.createElement('span');
+      notice.className = 'missing-portrait';
+      notice.textContent = '肖像未能打开';
+      link.append(notice);
+    }
+    img.addEventListener('error', recover);
+    recover(); // The preload scanner can finish a request before this script.
+  }
+  let alternatives = [];
+  image.addEventListener('error', () => {
+    if (image.complete && !image.naturalWidth && alternatives.length) image.src = alternatives.shift();
+  });
   let selected = 0, origin = null, startPoint = null;
+  function focusViewer() {
+    // Native fragment navigation can move focus back to the page after showModal.
+    if (viewer.open && !viewer.contains(document.activeElement)) byId('close').focus({ preventScroll:true });
+  }
   function showPhoto(i) {
     selected = (i + photos.length) % photos.length;
     const photo = photos[selected];
     viewer.dataset.photo = photo.dataset.view;
     byId('view-title').textContent = photo.dataset.title;
-    image.alt = photo.querySelector('img').alt;
-    if (image.src !== photo.href) image.src = photo.href;
+    const thumbnail = photo.querySelector('img');
+    image.alt = thumbnail.alt;
+    if (image.src !== photo.href || (image.complete && !image.naturalWidth)) {
+      alternatives = (variants.get(thumbnail) || []).filter(url => url !== photo.href);
+      image.src = photo.href;
+    }
     byId('view-caption').textContent = (selected + 1) + ' / ' + photos.length;
-    if (!viewer.open) viewer.showModal();
+    if (!viewer.open) {
+      viewer.showModal();
+      requestAnimationFrame(focusViewer);
+    }
   }
   function movePhoto(delta) {
     showPhoto(selected + delta);
@@ -281,14 +332,22 @@
       history.back();
     } else {
       const id = photos[selected].dataset.view;
-      history.replaceState(null, '', id === 'portrait' ? '#hero' : '#' + id);
+      const section = id === 'portrait' ? hero : byId(id);
+      history.replaceState(null, '', '#' + section.id);
       applyRoute();
+      // A shared link has no saved scroll position to return to after a slide change.
+      section.scrollIntoView({ behavior:'instant', block:'start' });
+      const photo = photos[selected];
+      if (photo.getBoundingClientRect().bottom > innerHeight) {
+        photo.scrollIntoView({ behavior:'instant', block:'center' });
+      }
     }
   }
   function applyRoute() {
     const target = byId(location.hash.slice(1));
     const photoIndex = photos.indexOf(target);
     if (photoIndex >= 0 && hasDialog) {
+      origin = photos.find(photo => photo.id === history.state?.rkyOpener) || null;
       showPhoto(photoIndex);
       return;
     }
@@ -310,13 +369,14 @@
     schedule();
   }
   if (hasDialog) {
+    addEventListener('pageshow', () => requestAnimationFrame(focusViewer));
     photos.forEach((photo, index) => {
       photo.setAttribute('aria-haspopup', 'dialog');
       photo.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
         origin = photo;
-        history.pushState({ rkyPhoto:true }, '', '#' + photo.id);
+        history.pushState({ rkyPhoto:true, rkyOpener:photo.id }, '', '#' + photo.id);
         showPhoto(index);
       });
     });
@@ -745,21 +805,6 @@
   document.addEventListener('keydown', off);
   addEventListener('blur', off);
   mouse.addEventListener('change', off);
-
-  // The production PNG fallback no longer exists. Keep the final readable
-  // failure state without intercepting the portrait link or its dialog.
-  const portrait = $('.portrait img');
-  function unavailable() {
-    const link = portrait.closest('a');
-    if (link.classList.contains('unavailable')) return;
-    link.classList.add('unavailable');
-    const notice = document.createElement('span');
-    notice.className = 'missing-portrait';
-    notice.textContent = '肖像未能打开';
-    link.append(notice);
-  }
-  portrait.addEventListener('error', unavailable);
-  if (portrait.complete && !portrait.naturalWidth) unavailable();
 
   // Independent kinetic text and folded-foil solvers. Keep both dormant on a
   // reduced-motion first visit and suspend the RAF loops off the cover.

@@ -411,7 +411,7 @@ html:has(#viewer[open]){overflow:hidden}
   .intro,.hero-note{bottom:9%;max-width:23%}
 }
 @media(max-width:1023px) and (orientation:portrait){
-  .welcome{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:0;min-height:max(100svh,145vw)}
+  .welcome{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:0}
   .cover-bar,.cover-foot{min-height:var(--head)}
   .cover-copy{padding-top:8svh;margin-bottom:auto}
   .cover-copy h2{font-size:min(12.8vw,13svh)}
@@ -470,8 +470,9 @@ html:has(#viewer[open]){overflow:hidden}
   a.brand{--up:1.05;--down:.96}
   .links a{--up:1.16;--down:.94}
   .icon,.menu-toggle{--up:1.08;--down:.88}
+  .menu-toggle{--rise:.5s}
   .caption a{display:inline-block;--up:1.07;--down:.96;transform-origin:left}
-  .intro,.address a,summary,.feature-image,.portrait{
+  .intro,summary,.feature-image,.portrait{
     --up:1.012;--down:.99;--spring:var(--sp-soft)
   }
   .print{--up:1.02;--down:.99;--spring:var(--sp-soft);--rise:.42s}
@@ -618,7 +619,7 @@ body:not(.lost) main{background:var(--paper)}
 }
 .mast .links .nav-word{display:inline-block}
 
-.menu-toggle i::before,.menu-toggle i::after{transition:transform .4s var(--ease)}
+.menu-toggle i::before,.menu-toggle i::after{transition:transform .35s var(--ease)}
 .welcome__shards{display:none}
 .welcome__line{display:block;white-space:nowrap}
 .welcome__line>span,.welcome__ch,.welcome__line>.period{display:inline-block}
@@ -670,7 +671,8 @@ body:not(.lost) main{background:var(--paper)}
   }
   .enhanced.open .links{mask-size:100% 100%;visibility:visible;pointer-events:auto;transition-delay:0s}
   .enhanced .links a{margin:0;flex:1 0 auto;min-height:clamp(56px,10vh,104px);gap:.7em;font-size:clamp(23px,5vh,44px)}
-  .enhanced .links a .nav-word{transform-origin:left;transition:color .3s,transform .5s var(--sp-pop,cubic-bezier(.2,1.5,.4,1))}
+  /* The compact menu has its own press transform. Do not multiply it by the desktop scale. */
+  .enhanced .links a .nav-word{scale:none;transform-origin:left;transition:color .3s,transform .5s var(--sp-pop,cubic-bezier(.2,1.5,.4,1))}
   .enhanced .links a i{margin-left:auto;font-size:.68em;transition:transform .35s var(--ease),color .3s}
   .enhanced .links a::after{display:block;height:2px;bottom:0;transition-duration:.5s;transform:scaleX(0)}
   .enhanced .links a:is(:hover,:focus-visible,:active)::after{transform:scaleX(1)}

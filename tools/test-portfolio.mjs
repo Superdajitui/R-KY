@@ -44,6 +44,7 @@ await withBrowser({ live }, async (browser, base) => {
         content:body.join(' '), doc:document.documentElement.scrollWidth,
         title:title.innerText.replace(/\s/g,''),
         entry:rect('#enter').bottom <= innerHeight,
+        scrollCue:rect('.cover-foot a').bottom <= innerHeight,
         hero:portrait.naturalWidth > 0 && rect('.portrait').width > 0,
         framing:rect('.portrait img').top < rect('#hero').top + rect('#hero').height * .58,
         images:loaded.length, unique:ids.length === new Set(ids).size,
@@ -59,6 +60,7 @@ await withBrowser({ live }, async (browser, base) => {
     });
     assert.equal(state.doc, width, 'Horizontal overflow at ' + width);
     assert.match(state.title, /欢迎来到我的个人网站/);
+    assert(state.scrollCue, 'Scroll link outside welcome at ' + width);
     assert(state.entry && state.hero && state.framing && state.font && state.unique && state.local);
     assert.equal(state.gallery, 4);
     assert.equal(state.cards, 4);
@@ -95,17 +97,42 @@ await withBrowser({ live }, async (browser, base) => {
   await p.waitForSelector('#simulation:not([open])');
   await p.click('#site-v1 summary');
   await p.waitForFunction(() => location.hash === '#site-v1' && document.getElementById('site-v1').open);
+  const decoded = () => p.$eval('#view-image', img => img.decode());
   await p.evaluate(() => document.getElementById('photo-photography').click());
   await p.waitForSelector('#viewer[open]');
+  await decoded();
   await p.keyboard.press('ArrowRight');
   await p.waitForFunction(() => location.hash === '#photo-motorsport');
+  await decoded();
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !document.querySelector('#viewer[open]') && location.hash === '#site-v1');
+  // Reopen after traversal: the thumbnail, not the last slide, owns focus.
+  await p.goForward();
+  await p.waitForSelector('#viewer[open]');
+  await decoded();
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('#viewer[open]') &&
+    document.activeElement.id === 'photo-photography');
   await p.goto(base + '#photo-music', { waitUntil:'load' });
   await p.waitForSelector('#viewer[open]');
+  await decoded();
   await p.click('#close');
   await p.waitForFunction(() => !document.querySelector('#viewer[open]'));
   await p.close();
+
+  // A full navigation to a photo fragment must accept the first arrow key.
+  const shared = await open(390,844,{ hash:'#photo-music', reduced:true });
+  await shared.waitForFunction(() => document.querySelector('#viewer[open]')?.contains(document.activeElement));
+  await shared.keyboard.press('ArrowRight');
+  await shared.waitForFunction(() => location.hash === '#photo-portrait');
+  await shared.$eval('#view-image', img => img.decode());
+  await shared.click('#close');
+  await shared.waitForFunction(() => {
+    const box = document.activeElement.getBoundingClientRect();
+    return !document.querySelector('#viewer[open]') && location.hash === '#hero' &&
+      document.activeElement.id === 'photo-portrait' && box.top >= 0 && box.bottom <= innerHeight;
+  });
+  await shared.close();
   console.log('✓ Project and photo deep links, keyboard, close / back, reduced motion');
 
   const noJS = await open(390,844,{ scripts:false });
