@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>任恺昱 Richard Kingsley · 个人网站</title>
-<meta name="description" content="任恺昱 Richard Kingsley，来自江苏无锡的学生、开发者与创作者。看我的交互作品、仿真与课程设计，聊摄影、赛车和孙燕姿。">
+<meta name="description" content="任恺昱 Richard Kingsley，来自江苏无锡的学生、开发者与创作者。看我的交互作品、城市短片与摄影集，聊摄影、赛车和孙燕姿。">
 <meta name="theme-color" content="#f3f2ec">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="任恺昱 Richard Kingsley · 个人网站">
@@ -144,10 +144,10 @@
   <section id="stats" class="profile pad" aria-label="档案">
     <p class="chapter" data-reveal><span>01</span>档案</p>
     <dl>
-      <div data-reveal><dt>出生</dt><dd><span data-count="2006" aria-hidden="true">2006</span><span class="sr">2006</span><span>.01</span></dd></div>
-      <div data-reveal><dt>人格</dt><dd>ISTJ</dd></div>
-      <div data-reveal><dt>星座</dt><dd class="zh">摩羯座<span class="sign" aria-hidden="true">♑︎</span></dd></div>
-      <div data-reveal><dt>籍贯</dt><dd class="zh">江苏无锡</dd></div>
+      <div data-reveal><dt id="fact-birth">出生</dt><dd><button type="button" aria-describedby="fact-birth"><span data-count="2006" aria-hidden="true">2006</span><span class="sr">2006</span><span>.01</span></button></dd></div>
+      <div data-reveal><dt id="fact-personality">人格</dt><dd><button type="button" aria-describedby="fact-personality">ISTJ</button></dd></div>
+      <div data-reveal><dt id="fact-sign">星座</dt><dd class="zh"><button type="button" aria-describedby="fact-sign">摩羯座<span class="sign" aria-hidden="true">♑︎</span></button></dd></div>
+      <div data-reveal><dt id="fact-place">籍贯</dt><dd class="zh"><button type="button" aria-describedby="fact-place">江苏无锡</button></dd></div>
     </dl>
   </section>
   <section id="about" class="about pad" aria-labelledby="about-title">
@@ -185,6 +185,21 @@
           <h3><span class="frame-title"><a href="#photography">摄影</a></span><span lang="en">Photography</span></h3>
           <p>取景框是个很诚实的地方。多数时候，我等的只是一段刚好落下来的光。按下快门之前，总要先慢下来。</p>
         </div>
+        <a id="color-grading" class="album-link" href="photos.html">
+          <span class="album-name">查看摄影作品</span>
+          <span class="album-process">
+            <span aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+                <circle cx="32" cy="32" r="28"/>
+                <path d="M32 17 45 24.5V39.5L32 47 19 39.5V24.5ZM32 17 47 8.3M45.0 24.5 60.0 33.2M45.0 39.5 45.0 56.8M32.0 47.0 17.0 55.7M19.0 39.5 4.0 30.8M19.0 24.5 19.0 7.2"/>
+              </svg>
+            </span>
+            PS / ACR 调色修图
+          </span>
+          <span class="album-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h17m-8-8 8 8-8 8" stroke="currentColor" stroke-width="2.2"/></svg>
+          </span>
+        </a>
       </article>
       <article class="frame" data-scrub="rise" id="motorsport">
         <a id="photo-motorsport" class="print" data-view="motorsport" data-title="赛车" href="assets/img/passion-motorsport-1100.webp" aria-label="放大查看：橙色赛车服与头盔，身后拖出光影">
@@ -218,6 +233,32 @@
   <section id="work" class="work pad" aria-labelledby="work-title">
     <p class="chapter" data-reveal><span>04</span>项目</p>
     <h2 id="work-title" data-scrub="lines">作品与练习<span class="period">。</span></h2>
+    <article id="wuxi" class="film" data-scrub="drive" data-scrub-from="1" data-scrub-to=".55" aria-labelledby="wuxi-title">
+      <div class="film-copy">
+        <p class="medium">AI 城市短片 <span>00:20</span></p>
+        <h3 id="wuxi-title">无锡<span>·</span>一弧江南</h3>
+        <p class="film-intro" id="wuxi-intro">从鼋头渚的桥拱，到水弄堂的倒影。29 个镜头，沿着同一条弧线看无锡。</p>
+        <p class="film-score">
+          <svg viewBox="0 0 112 24" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M1 21Q56 -15 111 21" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          原创配乐《桥下引》
+        </p>
+      </div>
+      <div class="film-stage">
+        <video id="wuxi-player" width="1280" height="720" playsinline controls preload="none" poster="assets/img/wuxi.webp"
+               src="assets/media/wuxi.mp4" aria-labelledby="wuxi-title" aria-describedby="wuxi-intro">
+          <a href="assets/media/wuxi.mp4">打开短片《无锡·一弧江南》</a>
+        </video>
+        <button class="film-cover" type="button" aria-controls="wuxi-player" aria-label="播放短片《无锡·一弧江南》" hidden>
+          <span class="film-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6v16.8L21 12Z" fill="currentColor"/></svg>
+            <span>播放短片</span>
+          </span>
+        </button>
+        <p class="film-failure" role="status" hidden>短片未能播放。<a href="assets/media/wuxi.mp4" download>下载短片</a></p>
+      </div>
+    </article>
     <article class="feature" data-scrub="rise" id="aurora">
       <a href="https://superdajitui.github.io/aurora-christmas-tree/" target="_blank" rel="noopener noreferrer" class="feature-image" aria-label="打开极光圣诞树试玩（新窗口）">
         <img src="assets/img/aurora.webp" width="1280" height="720" alt="极光夜空中，由粉色星光与粒子组成的圣诞树" loading="lazy" decoding="async">
@@ -233,37 +274,6 @@
         </div>
       </div>
     </article>
-    <h3 class="archive-title">练习与旧作</h3>
-    <div class="work-list">
-      <details id="simulation" class="project" data-scrub="rise">
-        <summary><span class="serial">01</span><h3>省创仿真平台</h3><span class="tools">MATLAB / Simulink</span><span class="plus" aria-hidden="true"></span></summary>
-        <div class="project-body">
-          <div><h4>系统建模与仿真</h4><p>把系统搭进模型，逐个调整参数，再把响应曲线放在一起看。参数扫过一遍，差别就落在图上。</p></div>
-          <a class="text-link" href="#skills">看建模工具 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.3"/></svg></a>
-        </div>
-      </details>
-      <details id="site-v1" class="project" data-scrub="rise">
-        <summary><span class="serial">02</span><h3>个人网站 v1</h3><span class="tools">HTML / CSS / JavaScript</span><span class="plus" aria-hidden="true"></span></summary>
-        <div class="project-body">
-          <div><h4>手写的第一版个人网站</h4><p>自己写页面结构、排版和交互。那时的开场是铺满屏幕的折叠箔片，滚动之后才露出肖像和名字。</p></div>
-          <a class="text-link" href="https://github.com/Superdajitui/R-KY/tree/5514cde2419998cc2f01dc36fc4108ac08981add" target="_blank" rel="noopener noreferrer">查看旧版源码 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.3"/></svg></a>
-        </div>
-      </details>
-      <details id="coursework" class="project" data-scrub="rise">
-        <summary><span class="serial">03</span><h3>课程设计合集</h3><span class="tools">C / Python</span><span class="plus" aria-hidden="true"></span></summary>
-        <div class="project-body">
-          <div><h4>亲手实现数据结构</h4><p>从链表到图，练习用 C 和 Python 把纸上的节点和连线写成程序。</p></div>
-          <a class="text-link" href="#skills">看编程工具 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.3"/></svg></a>
-        </div>
-      </details>
-      <details id="color-grading" class="project" data-scrub="rise">
-        <summary><span class="serial">04</span><h3>PS / ACR 调色修图</h3><span class="tools">Photoshop / Camera Raw</span><span class="plus" aria-hidden="true"></span></summary>
-        <div class="project-body">
-          <div><h4>从 RAW 到成片</h4><p>先定白平衡，再用曲线调整明暗。最后局部处理，让想留下的光落到画面的重点上。</p></div>
-          <a class="text-link" href="#photography">回到摄影 <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 20 20 4M5 4h15v15" stroke="currentColor" stroke-width="2.3"/></svg></a>
-        </div>
-      </details>
-    </div>
   </section>
 
   <section id="skills" class="skills pad" aria-labelledby="skills-title">

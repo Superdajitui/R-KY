@@ -1,0 +1,83 @@
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Noto Sans SC';src:url('../fonts/noto-sans-sc-subset.woff2?gallery') format('woff2');font-weight:400 900;font-display:swap}
+:root{
+  color-scheme:dark;
+  --ink:#171816;--paper:#f3f2ec;--accent:#ff704c;--quiet:#babbb4;
+  --pad:clamp(21px,5.2vw,120px);--header:clamp(74px,6.2vw,104px);--gap:clamp(24px,3.5vw,70px);
+  --ease:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.2,1.4,.45,1);
+  font:100%/1.55 Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  color:var(--paper);background:var(--ink);-webkit-text-size-adjust:100%;
+}
+*,*::before,*::after{box-sizing:border-box}
+body,figure,h1{margin:0}
+body{overflow-wrap:anywhere}
+[hidden],dialog:not([open]){display:none!important}
+a{color:inherit;text-decoration:none}
+svg,img{display:block;max-width:100%}
+button{color:inherit;font:inherit;touch-action:manipulation;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+header,main,footer{max-width:2080px;margin:auto;padding-inline:var(--pad)}
+header,.brand,.back,.controls,.outline{display:flex;align-items:center}
+header{height:var(--header);justify-content:space-between;gap:1rem}
+.brand{min-height:44px}
+.monogram{width:clamp(46px,4.7vw,78px)}
+.back{min-height:44px;font-weight:600;position:relative;white-space:nowrap}
+.back::after{content:'';position:absolute;bottom:3px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:0 0;scale:.36 1}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The first print stands alone. The next two share a baseline without
+   cropping either orientation. On narrow screens, read them in sequence. */
+#collection{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);align-items:start}
+#collection>figure,.spread figure:only-child{width:100%;width:min(100%,calc(var(--ratio) * 85svh));margin-inline:auto}
+.spread{display:flex;align-items:flex-start;gap:var(--gap)}
+.spread figure{flex:var(--ratio) 1 0}
+.spread figure:only-child{flex:none}
+figure{min-width:0}
+figure>a{display:block;cursor:zoom-in}
+figure img{height:auto;width:100%}
+footer{
+  padding-block:clamp(42px,5.2vw,98px) max(clamp(48px,6.2vw,116px),calc(env(safe-area-inset-bottom) + 32px));
+  text-align:center;color:var(--accent);font-size:clamp(1.18rem,1.65vw,2rem);
+  font-weight:700;line-height:1.5;letter-spacing:.085em;
+}
+.outline{justify-content:center;border-radius:99px;font-weight:600;white-space:nowrap;min-height:44px;padding:.54em 1.18em;border:1px solid #888981}
+.controls{justify-content:space-between;gap:1rem}
+#position{font-size:clamp(.9rem,1.1vw,1.125rem);color:var(--quiet);font-variant-numeric:tabular-nums}
+dialog{border:none;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#070806e6}
+html:has(dialog[open]){overflow:hidden}
+#lightbox{width:100vw;max-width:100%;height:100vh;height:100dvh;max-height:none;background:#090a09;padding:0;margin:auto}
+.stage{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.4vh,28px);padding: max(8px,env(safe-area-inset-top)) var(--pad) max(16px,env(safe-area-inset-bottom))}
+.controls,.close{position:relative;z-index:1}
+.close{justify-self:end;font-weight:600;padding-left:1rem}
+.image{isolation:isolate;overflow:hidden;height:100%;display:grid;grid-template:100% / 100%;place-items:center;min-height:0;touch-action:pan-y pinch-zoom}
+#slide{width:100%;height:100%;object-fit:contain;min-height:0;user-select:none}
+@media(max-width:700px){
+  #collection>figure,.spread figure:only-child{width:100%}
+  #collection,.spread{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+  .back,.outline,.close{font-size:.9375rem}
+  .controls{gap:8px}
+  .controls .outline{padding-inline:.85em}
+}
+@media(max-height:690px) and (max-width:700px){:root{--header:62px}}
+@media(max-height:500px) and (orientation:landscape){
+  :root{--header:58px}
+  .stage{padding-block:2px 9px;gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes contact{from{opacity:0;clip-path:inset(0 0 26%);transform:translateY(22px)}to{opacity:1;clip-path:inset(0);transform:none}}
+  @keyframes darkroom{from{opacity:0}}
+  figure.reveal img{animation:contact .72s var(--ease) backwards}
+  #lightbox[open]::backdrop{animation:darkroom .23s ease-out}
+  .back::after{transition:scale .44s var(--ease)}
+  .back:is(:hover,:focus-visible)::after{scale:1}
+  button,.brand{transition:scale .32s var(--pop),background .25s,color .25s}
+  button:active,.brand:active{scale:.96}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  button:not(:active):hover,.brand:not(:active):hover{scale:1.045}
+  .outline:hover{background:var(--paper);color:var(--ink)}
+  #collection img{transition:scale .7s var(--ease)}
+  #collection a:hover img{scale:.987}
+}

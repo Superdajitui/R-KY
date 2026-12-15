@@ -1,5 +1,5 @@
 /* R-KY · progressive enhancements. The document, anchor navigation, project
-   disclosures and original-size image links work on their own. */
+   links and original-size image links work on their own. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -18,37 +18,79 @@
   byId('year').textContent = new Date().getFullYear();
 
   // The same list serves desktop, compact navigation and the no-JS layout.
+  const menuOpen = () => mast.classList.contains('open');
+  const releaseMast = () => mast.classList.remove('is-linking');
   function menuState(open, restoreFocus = false) {
+    if (open) {
+      // Cancel any native fling before locking the page at its live position.
+      window.scrollTo({ top:scrollY, behavior:'instant' });
+      mast.classList.remove('is-hidden', 'is-linking');
+      menu.scrollTop = 0;
+    }
     mast.classList.toggle('open', open);
     document.body.classList.toggle('menu-lock', open);
     menu.inert = narrow.matches && !open;
     toggle.setAttribute('aria-expanded', String(open));
-    menuLabel.textContent = open ? '收起' : '菜单';
-    if (open) menu.querySelector('a').focus({ preventScroll:true });
+    const label = open ? '收起' : '菜单';
+    if (menuLabel.textContent !== label) menuLabel.textContent = label;
+    if (open) sections[0].link.focus({ preventScroll:true });
     else if (restoreFocus) toggle.focus({ preventScroll:true });
   }
-  toggle.addEventListener('click', () => menuState(!mast.classList.contains('open')));
-  menu.addEventListener('click', event => {
-    const link = event.target.closest('a');
-    if (!link || !narrow.matches) return;
+  toggle.addEventListener('click', () => menuState(!menuOpen()));
+  mast.addEventListener('click', event => {
+    if (!menuOpen() || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && byId(link.hash.slice(1));
+    if (!target) return;
+    // Let the anchor do a single fragment navigation, including URL, focus
+    // and history. While the menu hands off, CSS disables page-wide gliding.
+    // No second scroll or queued animation from a previous choice can race it.
+    if (menu.contains(link)) mast.classList.add('is-linking');
     menuState(false);
-    const section = byId(link.hash.slice(1));
-    section.tabIndex = -1;
-    section.focus({ preventScroll:true });
+    if (target !== document.body) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll:true });
+    }
   });
+  // No journey to cancel: input simply clears an in-flight menu handoff.
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && mast.classList.contains('open')) menuState(false, true);
+    releaseMast();
+    if (event.key === 'Escape' && menuOpen()) menuState(false, true);
   });
   document.addEventListener('pointerdown', event => {
-    if (!mast.contains(event.target) && mast.classList.contains('open')) menuState(false);
+    releaseMast();
+    if (menuOpen() && !mast.contains(event.target)) menuState(false);
   });
   mast.addEventListener('focusout', event => {
-    if (event.relatedTarget && !mast.contains(event.relatedTarget)) menuState(false);
+    if (menuOpen() && event.relatedTarget && !mast.contains(event.relatedTarget)) menuState(false);
   });
-  narrow.addEventListener('change', () => menuState(false));
+  function resetMenu() {
+    releaseMast();
+    menuState(false);
+  }
+  narrow.addEventListener('change', resetMenu);
+  window.addEventListener('hashchange', () => { if (menuOpen()) resetMenu(); });
+  window.addEventListener('pagehide', resetMenu);
   mast.classList.add('enhanced');
   toggle.hidden = false;
   menuState(false);
+
+  // Touch browsers disagree about sticky :hover. A completed tap or native
+  // Enter/Space activates one stat. A swipe never selects a value. Mouse
+  // hover remains CSS-only, so moving away after a click always restores it.
+  let litFact = null;
+  function lightFact(next) {
+    if (next === litFact) return;
+    litFact?.classList.remove('is-lit');
+    litFact = next;
+    litFact?.classList.add('is-lit');
+  }
+  document.addEventListener('click', event => {
+    const mouse = event.pointerType === 'mouse' || (!event.pointerType && event.detail && pointer.matches);
+    lightFact(mouse ? null : event.target.closest('.profile dl > div'));
+  });
+  byId('stats').addEventListener('focusout', () => lightFact(null));
 
   // Keep the link/button itself at its original coordinates. Only the painted
   // face moves, so attraction cannot trigger its own :hover or move a hit box.
@@ -74,7 +116,7 @@
     for (const link of menu.querySelectorAll('a')) add(link, link.querySelector('.nav-word'), .64);
     // The project preview and disclosures have large click areas. Attract only their
     // small controls, never the entire photograph or full-width text row.
-    for (const icon of document.querySelectorAll('.feature-image>span,.plus,.bio summary span')) {
+    for (const icon of document.querySelectorAll('.feature-image>span,.album-emblem,.bio summary span,.film-action')) {
       add(icon, icon, .75);
     }
 
@@ -257,6 +299,41 @@
   if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
   schedule();
 
+  // Keep native sound, scrubbing, keyboard and full-screen controls. The cover
+  // enhances the first play only; without scripting the element works as-is.
+  const film = byId('wuxi-player');
+  const stage = film.parentElement;
+  const coverButton = stage.querySelector('.film-cover');
+  const action = stage.querySelector('.film-action span');
+  const failure = stage.querySelector('.film-failure');
+  function showCover(label, failed = false) {
+    const focused = document.activeElement === film;
+    action.textContent = label;
+    coverButton.setAttribute('aria-label', label + '《无锡·一弧江南》');
+    coverButton.hidden = false;
+    failure.hidden = !failed;
+    film.controls = false;
+    film.tabIndex = -1;
+    if (focused) coverButton.focus({ preventScroll:true });
+  }
+  coverButton.addEventListener('click', async () => {
+    const retry = !failure.hidden;
+    failure.hidden = coverButton.hidden = true;
+    film.controls = true;
+    film.tabIndex = 0;
+    if (retry) film.load();
+    film.focus({ preventScroll:true });
+    try {
+      await film.play();
+    } catch (err) {
+      // A user pause during buffering is not a network failure.
+      if (err.name !== 'AbortError') showCover('重新播放', true);
+    }
+  });
+  film.addEventListener('error', () => showCover('重新播放', true));
+  film.addEventListener('ended', () => showCover('再看一次'));
+  showCover('播放短片');
+
   const photos = [...document.querySelectorAll('[data-view]')];
   const viewer = byId('viewer');
   const image = byId('view-image');
@@ -365,7 +442,6 @@
         }
       });
     }
-    if (target?.matches('.project') && !target.open) target.open = true;
     schedule();
   }
   if (hasDialog) {
@@ -399,13 +475,6 @@
       const dx = event.clientX - startPoint[0], dy = event.clientY - startPoint[1];
       startPoint = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) movePhoto(dx < 0 ? 1 : -1);
-    });
-  }
-  for (const entry of document.querySelectorAll('.project')) {
-    entry.querySelector('summary').addEventListener('click', event => {
-      if (event.defaultPrevented) return;
-      const url = entry.open ? '#work' : '#' + entry.id;
-      history.replaceState(null, '', url);
     });
   }
   addEventListener('hashchange', applyRoute);
@@ -499,6 +568,8 @@
     drive: { from: 0.92, to: 0.40 },   // 技能进度条、联系页光晕
   };
   const scrubEls = [];
+  const stacked = matchMedia('(max-width:740px)');
+  let layoutDirty = false, measuredWidth = 0;
   let heroEl = null;
   function layoutTop(el) {
     let y = 0;
@@ -520,7 +591,7 @@
       blur: opts.preset === 'blur',
       top: 0, h: 1,
       target: 0, cur: 0,
-      done: false, active: false,
+      done: false, photo: !!opts.photo, active: true,
     });
   }
   const rangeOf = (el) => ({
@@ -528,33 +599,60 @@
     to: el.dataset.scrubTo !== undefined ? parseFloat(el.dataset.scrubTo) : undefined,
   });
   const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
-  function measure() {
+  function invalidateLayout() {
+    // Resize and scroll can arrive in either order when mobile chrome moves.
+    // Never drive a new scroll offset through the old document coordinates.
+    layoutDirty = true;
+    scheduleScroll();
+  }
+  function measure(instant = true) {
+    layoutDirty = false;
     const vh = window.innerHeight;
+    const sameWidth = measuredWidth === innerWidth;
+    measuredWidth = innerWidth;
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
     for (const it of scrubEls) {
+      // In a single column the caption (and sometimes an album link)
+      // comes first. Start the actual photograph at its own layout edge.
+      // On wider screens the print and its article share one track.
+      it.active = !it.photo || stacked.matches;
+      if (!it.active) {
+        if (it.painted !== undefined) {
+          it.el.style.removeProperty('--p');
+          it.painted = undefined;
+        }
+        continue;
+      }
       it.top = layoutTop(it.el);
       it.h = it.el.offsetHeight || 1;
       const highest = it.top - maxScroll;                 // 视口坐标，越小越高
       const fromPx = it.from * vh;
-      it.toPx = Math.min(Math.max(it.to * vh, highest), fromPx - 80);
+      const end = it.photo ? Math.max(it.to * vh, vh - .86 * it.h) : it.to * vh;
+      it.toPx = Math.min(Math.max(end, highest), fromPx - 80);
       it.fromPx = fromPx;
     }
     heroEl = $('.hero');
     if (heroEl) heroEl.__top = layoutTop(heroEl) - nav.offsetHeight;
-    updateTargets(window.scrollY, vh);
-    heroCur = heroEl && !reduce ? clamp01((scrollY - heroEl.__top) / (vh * .85)) : 0;
+    // Height-only changes keep the 85 ms easing already in flight. Initial
+    // entry, rotation and a menu jump still paint the destination immediately.
+    if (instant || !sameWidth || reduce) syncScrub(window.scrollY, vh);
+  }
+  function syncScrub(y, vh) {
+    updateTargets(y, vh);
+    heroCur = heroEl && !reduce ? clamp01((y - heroEl.__top) / (vh * .85)) : 0;
     for (const it of scrubEls) it.cur = it.target;
     paint();
   }
   function updateTargets(y, vh) {
     for (const it of scrubEls) {
+      if (!it.active) continue;
       const top = it.top - y;                       // 元素顶边此刻在视口里的位置
       const span = it.fromPx - it.toPx;
       it.target = reduce ? 1 : span > 0 ? clamp01((it.fromPx - top) / span) : 0;
     }
   }
   const damp = (cur, target, dt, tau) => cur + (target - cur) * (1 - Math.exp(-dt / tau));
-  window.__scrub = () => scrubEls.map(it => ({
+  window.__scrub = () => scrubEls.filter(it => it.active).map(it => ({
     el: (it.el.className || it.el.tagName).toString().slice(0, 28),
     cachedDocTop: it.top,
     actualDocTop: layoutTop(it.el),
@@ -567,6 +665,7 @@
   let lastT = 0;
   function paint() {
     for (const it of scrubEls) {
+      if (!it.active) continue;
       const v = it.cur.toFixed(4);
       if (v !== it.painted) {
         it.painted = v;
@@ -589,7 +688,8 @@
   let heroPainted = null;
   function frame(now) {
     if (reduce) { rafId = 0; return; }
-    const dt = Math.min(64, now - lastT) || 16;
+    if (layoutDirty) measure(false);
+    const dt = Math.max(1, Math.min(64, now - lastT));
     lastT = now;
     const y = window.scrollY;
     const vh = window.innerHeight;
@@ -598,6 +698,7 @@
     heroCur = damp(heroCur, heroTarget, dt, 90);
     let busy = Math.abs(heroCur - heroTarget) > 0.0008;
     for (const it of scrubEls) {
+      if (!it.active) continue;
       it.cur = damp(it.cur, it.target, dt, 85);
       if (Math.abs(it.target - it.cur) > 0.0008) busy = true;
       else it.cur = it.target;
@@ -639,13 +740,15 @@
   }
   let lastY = 0;
   let lastSweepY = 0;
+  let navHeight = innerHeight;
   let ticking = false;
   function onScroll() {
+    if (layoutDirty) measure(false);
     const y = Math.max(0, window.scrollY);
     const vh = window.innerHeight;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
     const start = welcome.offsetHeight;
+    progress.style.transform = 'scaleX(' + (max > 0 ? clamp01(y / max) : 0) + ')';
     const leavingWelcome = y > start * 0.98;
     document.body.classList.toggle('at-welcome', !leavingWelcome);
     document.body.classList.toggle('past-welcome', y > start * 1.02);
@@ -656,17 +759,36 @@
       welcome.style.setProperty('--wo', String(Math.max(0, 1 - p * 1.15)));
     }
     nav.classList.toggle('is-stuck', y > start + 40);
-    if (y > start + 320 && y > lastY) nav.classList.add('is-hidden');
-    else nav.classList.remove('is-hidden');
+    // The browser may move scrollY to keep an anchor in place during a
+    // resize. That alone is not a new swipe and must not flash the header.
+    if (y <= start + 320 || nav.matches('.open,.is-linking')) nav.classList.remove('is-hidden');
+    else if (vh === navHeight && y !== lastY) nav.classList.toggle('is-hidden', y > lastY);
+    navHeight = vh;
     lastY = y;
-    if (Math.abs(y - lastSweepY) > vh * 0.9) revealSweep();
+    if (nav.classList.contains('is-linking')) {
+      // A tap skips the intervening sections. Apply the final scroll state
+      // before paint instead of dragging hidden text through the old scrub.
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      syncScrub(y, vh);
+      revealSweep(true);
+      nav.classList.remove('is-linking');
+    } else {
+      if (Math.abs(y - lastSweepY) > vh * 0.9) revealSweep();
+      kick();
+    }
     lastSweepY = y;
-    kick();
     ticking = false;
   }
-  window.addEventListener('scroll', () => {
+  function scheduleScroll() {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', scheduleScroll, { passive:true });
+  // A second tap on the same destination may not fire a scroll event.
+  // Share the same paint and clear the temporary pin in either case.
+  nav.addEventListener('click', () => {
+    if (nav.classList.contains('is-linking')) scheduleScroll();
+  });
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
     entries.forEach((entry, i) => {
       if (!entry.isIntersecting) return;
@@ -720,20 +842,13 @@
         ...rangeOf(el),
       });
     });
+    for (const print of $$('.frame .print')) addScrub(print, { photo: true });
     measure();
-    if (window.ResizeObserver) {
-      let rot = 0;
-      new ResizeObserver(() => {
-        clearTimeout(rot);
-        rot = setTimeout(measure, 120);
-      }).observe(document.documentElement);
-    }
-    if (document.fonts?.ready) document.fonts.ready.then(measure);
-    window.addEventListener('load', measure);
-    let rt = 0;
-    const onResize = () => { clearTimeout(rt); rt = setTimeout(measure, 140); };
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
+    if (window.ResizeObserver) new ResizeObserver(invalidateLayout).observe(root);
+    if (document.fonts?.ready) document.fonts.ready.then(invalidateLayout);
+    window.addEventListener('load', invalidateLayout);
+    window.addEventListener('resize', invalidateLayout, { passive:true });
+    window.addEventListener('orientationchange', invalidateLayout, { passive:true });
   }
   try {
     buildScrub();
@@ -741,32 +856,35 @@
     console.error('[scrub] Scroll animation unavailable; using static content:', err);
     document.documentElement.classList.add('scrub-off');
   }
-  function revealSweep() {
+  function revealSweep(landing = false) {
     const vh = window.innerHeight;
-    const batch = (sel, extra) => {
-      $$(sel).forEach(el => {
-        if (el.getBoundingClientRect().top < vh) {
-          el.classList.add('is-in');
-          io?.unobserve(el);
-          if (extra) extra(el);
-        }
-      });
-    };
-    batch('[data-reveal]:not(.is-in)', el => {
+    // Read first, then write. A menu jump shouldn't start counters or
+    // consume one-shot entrances in sections the user didn't actually see.
+    const visible = $$('[data-reveal]:not(.is-in)').filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.top < vh && (!landing || box.bottom > 0);
+    });
+    for (const el of visible) {
+      if (landing) el.classList.add('direct-entry');
+      el.classList.add('is-in');
+      io?.unobserve(el);
       const c = el.querySelector('[data-count]');
       if (c && c.textContent === '0') runCount(c);
-    });
-
+    }
   }
   function runCount(el) {
     const target = parseFloat(el.dataset.count) || 0;
     if (reduce) { el.textContent = target; return; }
     const dur = 1400;
     const start = performance.now();
+    // A long menu jump can cross the profile in a few frames. Keep its
+    // original clock, but avoid laying out off-screen digits on every frame.
+    const edge = nav.classList.contains('is-linking') ? layoutTop(el) + el.offsetHeight + 48 : Infinity;
     (function step(now) {
       const p = reduce ? 1 : Math.min(1, (now - start) / dur);
       const e = 1 - Math.pow(1 - p, 4);
-      el.textContent = Math.round(e * target);
+      const value = String(Math.round(e * target));
+      if ((p === 1 || lastY <= edge) && el.textContent !== value) el.textContent = value;
       if (p < 1) requestAnimationFrame(step);
     })(start);
   }
@@ -1398,11 +1516,10 @@
     onScroll();
   }
   preference.addEventListener('change', syncMotion);
-  document.addEventListener('toggle', () => requestAnimationFrame(measure), true);
+  document.addEventListener('toggle', event => {
+    if (event.target.matches('details')) invalidateLayout();
+  }, true);
   addEventListener('pageshow', () => { measure(); onScroll(); });
-  addEventListener('resize', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-  }, { passive:true });
   root.classList.add('motion');
   onScroll();
   if (location.hash) setTimeout(revealSweep, 120);

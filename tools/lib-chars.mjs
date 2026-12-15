@@ -8,7 +8,7 @@
  * 所以规则只写一份，两边都从这里引。
  */
 
-export const FILES = ['index.html', '404.html', 'assets/js/main.js'];
+export const FILES = ['index.html', '404.html', 'assets/js/main.js', 'photos.html', 'assets/js/photos.js'];
 
 /** 参与排版、需要打进中文字体子集的码位区间 */
 export function isCJK(ch) {
