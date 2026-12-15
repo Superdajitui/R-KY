@@ -19,6 +19,29 @@
     if (canDialog) card.querySelector('a').setAttribute('aria-haspopup','dialog');
   }
   document.querySelectorAll('#collection figure').forEach(prepare);
+  const signoff = document.querySelector('footer .return');
+  if (signoff) exposure?.observe(signoff);
+
+  // Some touch browsers defer :active until after lift-off. Give immediate
+  // visual feedback without capturing a gesture or postponing navigation.
+  let contact = null;
+  function release(e) {
+    if (!contact || (e.pointerId != null && e.pointerId !== contact.id)) return;
+    contact.button.classList.remove('pressed');
+    contact = null;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (!motion.matches || !e.isPrimary || e.pointerType === 'mouse' || e.button !== 0) return;
+    const button = e.target.closest('.spring');
+    if (!button) return;
+    contact = {button, id:e.pointerId};
+    button.classList.add('pressed');
+  }, {passive:true});
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    document.addEventListener(type, release, {capture:true,passive:true});
+  }
+  window.addEventListener('blur', release);
+  window.addEventListener('pagehide', release);
 
   // A stale image decode must not animate
   // the next frame if the visitor quickly advances a second time.
