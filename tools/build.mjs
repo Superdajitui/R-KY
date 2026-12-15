@@ -18,6 +18,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { buildCollection } from './photo-album.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -47,10 +48,12 @@ if (PLACEHOLDER.test(BASE)) {
 const INCLUDE = [
   'index.html',
   '404.html',
+  'photos.html',
   'assets/css',
   'assets/js',
   'assets/img',
   'assets/fonts',
+  'assets/media',
 ];
 
 console.log(`\n打包目标: ${DIST}`);
@@ -76,7 +79,7 @@ async function walk(dir) {
 
 for (const item of INCLUDE) {
   const src = path.join(ROOT, item);
-  if (!existsSync(src)) { console.warn(`  ⚠ 缺少 ${item}，已跳过`); continue; }
+  if (!existsSync(src)) throw new Error(`缺少必须的发布资源: ${item}`);
   await cp(src, path.join(DIST, item), { recursive: true });
 }
 
@@ -108,6 +111,9 @@ async function hashOf(rel) {
 
 const CSS_V = await hashOf('assets/css/style.css');
 const JS_V = await hashOf('assets/js/main.js');
+const PHOTO_CSS_V = await hashOf('assets/css/photos.css');
+const PHOTO_JS_V = await hashOf('assets/js/photos.js');
+if (!PHOTO_CSS_V || !PHOTO_JS_V) throw new Error('Missing gallery asset.');
 // 算不出指纹就说明产物缺文件 —— 这时如果只是"跳过替换"，
 // 页面会引用无指纹的旧地址，用户又看到旧样式，而且构建还是绿的。
 // 这种静默降级正是缓存问题复发的方式，所以直接报错。
@@ -129,26 +135,28 @@ console.log(`  指纹: style.css?v=${CSS_V}  main.js?v=${JS_V}`);
    用户看到的是"文字怎么变小了"，跟括号八竿子打不着。
    CSS 没有编译期，写错了不报错，只是静静地失效。
    所以放在打包这一步兜底：不平衡就不许发布。 */
-const cssText = await readFile(path.join(DIST, 'assets/css/style.css'), 'utf8');
-// 剥注释时把注释换成等量的换行，这样字符下标和行号仍然对得上原文件 ——
-// 否则报出来的行号是"剥完注释之后"的行号，指不到真正出问题的地方，
-// 那种误导性的报错比不报还费时间。
-const cssNoComment = cssText.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-let depth = 0;
-let badAt = -1;
-for (let i = 0; i < cssNoComment.length; i++) {
-  if (cssNoComment[i] === '{') depth++;
-  else if (cssNoComment[i] === '}') { depth--; if (depth < 0 && badAt < 0) badAt = i; }
+for (const sheet of ['style.css', 'photos.css']) {
+    const cssText = await readFile(path.join(DIST, 'assets/css', sheet), 'utf8');
+    // 剥注释时把注释换成等量的换行，这样字符下标和行号仍然对得上原文件 ——
+    // 否则报出来的行号是"剥完注释之后"的行号，指不到真正出问题的地方，
+    // 那种误导性的报错比不报还费时间。
+    const cssNoComment = cssText.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    let depth = 0;
+    let badAt = -1;
+    for (let i = 0; i < cssNoComment.length; i++) {
+      if (cssNoComment[i] === '{') depth++;
+      else if (cssNoComment[i] === '}') { depth--; if (depth < 0 && badAt < 0) badAt = i; }
+  }
+  if (depth !== 0 || badAt >= 0) {
+    const at = badAt >= 0 ? badAt : cssNoComment.length;
+    const lineNo = cssNoComment.slice(0, at).split('\n').length;
+    console.error(`\n✗ CSS 括号不配平（结束时深度 ${depth}${badAt >= 0 ? `，第 ${lineNo} 行处深度变负` : ''}）`);
+    if (badAt >= 0) console.error(`  ${cssText.split('\n')[lineNo - 1]?.trim().slice(0, 70)}`);
+    console.error('  多写或少写一个 } 会让后面所有规则静默失效，必须修掉再发布。\n');
+    process.exit(1);
+  }
+  console.log(`  ${sheet} CSS 括号配平 ✓`);
 }
-if (depth !== 0 || badAt >= 0) {
-  const at = badAt >= 0 ? badAt : cssNoComment.length;
-  const lineNo = cssNoComment.slice(0, at).split('\n').length;
-  console.error(`\n✗ CSS 括号不配平（结束时深度 ${depth}${badAt >= 0 ? `，第 ${lineNo} 行处深度变负` : ''}）`);
-  if (badAt >= 0) console.error(`  ${cssText.split('\n')[lineNo - 1]?.trim().slice(0, 70)}`);
-  console.error('  多写或少写一个 } 会让后面所有规则静默失效，必须修掉再发布。\n');
-  process.exit(1);
-}
-console.log(`  CSS 括号配平 ✓`);
 
 /* ---------- JS 语法检查 ----------
    和上面那条括号检查是同一类问题：脚本里一个语法错误会让【整个 IIFE】
@@ -161,15 +169,17 @@ console.log(`  CSS 括号配平 ✓`);
    构建当时是绿的，因为括号守卫只看 CSS。
 
    用 node --check 而不是自己写解析：这是运行时自己的判断，最权威。 */
-try {
-  execFileSync(process.execPath, ['--check', path.join(DIST, 'assets/js/main.js')],
-    { stdio: ['ignore', 'pipe', 'pipe'] });
-  console.log('  JS 语法 ✓');
-} catch (e) {
-  const msg = String((e.stderr || e.stdout || '')).trim().split('\n').slice(0, 6).join('\n  ');
-  console.error('\n✗ assets/js/main.js 语法错误 —— 整份脚本都不会执行，所有交互会静静地失效');
-  console.error('  ' + msg + '\n');
-  process.exit(1);
+for (const script of ['main.js', 'photos.js']) {
+  try {
+    execFileSync(process.execPath, ['--check', path.join(DIST, 'assets/js', script)],
+      { stdio: ['ignore', 'pipe', 'pipe'] });
+    console.log('  JS 语法 ✓');
+  } catch (e) {
+    const msg = String((e.stderr || e.stdout || '')).trim().split('\n').slice(0, 6).join('\n  ');
+    console.error('\n✗ assets/js/' + script + ' 语法错误 —— 整份脚本都不会执行，所有交互会静静地失效');
+    console.error('  ' + msg + '\n');
+    process.exit(1);
+  }
 }
 
 /* ---------- 源文件乱码检查 ----------
@@ -186,7 +196,7 @@ try {
    误报会拦住正常发布，比漏报还烦人。 */
 const MOJIBAKE = /[\u9225\u951b\u9286\u93b4\u9229]/;
 let garbled = null;
-for (const f of ['index.html', '404.html', 'assets/css/style.css', 'assets/js/main.js']) {
+for (const f of ['index.html', '404.html', 'photos.html', 'assets/css/style.css', 'assets/js/main.js', 'assets/css/photos.css', 'assets/js/photos.js']) {
   const p = path.join(DIST, f);
   if (!existsSync(p)) continue;
   const t = await readFile(p, 'utf8');
@@ -206,19 +216,26 @@ if (garbled) {
 }
 console.log(`  源文件无乱码 ✓`);
 
-for (const file of ['index.html', '404.html']) {
+const photos = await buildCollection(ROOT, DIST);
+for (const file of ['index.html', '404.html', 'photos.html']) {
   const p = path.join(DIST, file);
   if (!existsSync(p)) continue;
   let html = await readFile(p, 'utf8');
   const before = html;
+  const canonical = BASE + '/' + (file === 'photos.html' ? file : '');
   html = html
     .replace(/(content=")assets\/img\/og\.jpg(")/g, `$1${BASE}/assets/img/og.jpg$2`)
-    .replace('</head>', `<link rel="canonical" href="${BASE}/">\n`
-      + `<meta property="og:url" content="${BASE}/">\n</head>`);
+    .replace('</head>', `<link rel="canonical" href="${canonical}">\n`
+      + `<meta property="og:url" content="${canonical}">\n</head>`);
 
   if (CSS_V) html = html.replaceAll('assets/css/style.css', `assets/css/style.css?v=${CSS_V}`);
   if (JS_V) html = html.replaceAll('assets/js/main.js', `assets/js/main.js?v=${JS_V}`);
 
+  if (file === 'photos.html') {
+    html = html.replaceAll('assets/css/photos.css', 'assets/css/photos.css?v=' + PHOTO_CSS_V)
+      .replaceAll('assets/js/photos.js', 'assets/js/photos.js?v=' + PHOTO_JS_V);
+    html = html.replace('<!--EDITION-->', () => photos);
+  }
   if (file === '404.html') {
     html = html.replace('<!--BUILD:BASE-->', `<base href="${urlPath}">`);
   }
@@ -238,6 +255,7 @@ await writeFile(path.join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   `  <url>\n    <loc>${BASE}/</loc>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n` +
+  `  <url>\n    <loc>${BASE}/photos.html</loc>\n    <changefreq>monthly</changefreq>\n  </url>\n` +
   `</urlset>\n`);
 
 console.log('');
@@ -268,7 +286,7 @@ async function scan(dir) {
 }
 await scan(DIST);
 if (bad === 0) console.log('  ✓ 未发现指向根目录的绝对路径，可安全部署到子路径');
-else console.log(`  ✗ 发现 ${bad} 处绝对路径，部署到子路径会 404，必须改成相对路径`);
+else throw new Error(`发现 ${bad} 处绝对路径，部署到子路径会 404，必须改成相对路径`);
 
 console.log(`\n生产包已就绪: ${DIST}`);
 console.log('下一步: 双击根目录的 deploy-github.bat 一键发布到 GitHub Pages\n');

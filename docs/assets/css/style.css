@@ -1,141 +1,585 @@
-/* ============================================================
-   任恺昱 Kerry R — 个人网站
-   视觉参考：Lando Norris 官网（OFF+BRAND）
-   双色系统：绝对黑 #111112 + 霓虹绿 #D2FF00
-   ============================================================ */
+/* R-KY / long exposure. All type and images are local. */
+@font-face{font-family:Anton;src:url('../fonts/anton-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url('../fonts/inter-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Noto Sans SC';src:url('../fonts/noto-sans-sc-subset.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Zodiac;src:url('../fonts/zodiac-symbols.woff2') format('woff2');font-display:swap}
 
-/* ---------- 自托管字体（避免 Google Fonts 在国内不可达）---------- */
-@font-face{font-family:'Anton';src:url('../fonts/anton-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-800-normal.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
-@font-face{font-family:'Inter';src:url('../fonts/inter-latin-900-normal.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
-
-/* 中文字体：必须自托管，否则三个平台各用各的。
-   Windows 命中微软雅黑、iPhone 命中苹方、安卓回退到思源黑体 ——
-   字形本来就不同，同一个「镂空描边」效果在手机上会和电脑上对不上。
-   这是子集字体，只含本站实际用到的 568 个字符（见 tools/build-cjk-font.mjs），
-   完整思源黑体要 5MB，子集只要 158KB。
-   可变字体，400~900 全字重一个文件搞定。 */
-@font-face{
-  font-family:'Noto Sans SC';
-  src:url('../fonts/noto-sans-sc-subset.woff2') format('woff2');
-  font-weight:400 900;
-  font-style:normal;
-  font-display:swap;
-}
-
-/* 星座符号：自己托管，保证各设备一致。
-   ♑（U+2651）同时存在「文字」和「emoji」两种呈现 ——
-   电脑上走 Segoe UI Symbol 是单色线条，安卓上却常落到彩色 emoji 字体，
-   渲染成紫底图案。光加变体选择符 VS15 不够保险（系统若没有收录该字形的
-   单色字体，浏览器还是会退回 emoji），自己托管才彻底。
-   12 个星座一共 2.1 KB。 */
-@font-face{
-  font-family:'Zodiac Symbols';
-  src:url('../fonts/zodiac-symbols.woff2') format('woff2');
-  font-weight:400;
-  font-style:normal;
-  font-display:swap;
-}
-
-/* ---------- 设计令牌 ---------- */
-:root{
-  --ink:#111112;          /* 绝对黑，整个站的底色 */
-  --ink-2:#17181b;        /* 抬升一层的黑 */
-  --ink-3:#202226;        /* 卡片描边 */
-  --neon:#d2ff00;         /* 霓虹绿，唯一的强调色 */
-  --neon-soft:rgba(210,255,0,.14);
-  --paper:#f4f4f1;
-  --mute:#8a8d92;
-  --mute-2:#5c5f64;
-
-  /* 显示字体：Anton 只有拉丁字母和数字，汉字要靠 Noto Sans SC 兜底。
-     不写进去的话「江苏无锡」会掉到系统字体，和别处的中文对不上。 */
-  --f-display:'Anton','Inter','Noto Sans SC',system-ui,sans-serif;
-  /* 中文字体放在 Inter 之后：拉丁字母用 Inter，汉字落到 Noto Sans SC。
-     后面的系统字体只是兜底 —— 子集里没有的生僻字会走它们，
-     总比显示成方框好。 */
-  --f-body:'Inter','Noto Sans SC','Microsoft YaHei','PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
-  --f-cn:'Inter','Noto Sans SC','Microsoft YaHei','PingFang SC',system-ui,sans-serif;
-
-  --pad:clamp(1.25rem,4vw,4.5rem);
+:root {
+  --paper:#f3f2ec;
+  --ink:#171816;
+  --muted:#555751;
+  --red:#ff5129;
+  --line:#c7c7bd;
+  --pad:clamp(22px,4.4vw,108px);
+  --head:clamp(70px,6vw,92px);
+  --gap:clamp(24px,3.5vw,82px);
+  --display:Anton,Impact,'Arial Narrow',sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
-  --ease-io:cubic-bezier(.65,0,.35,1);
-
-  /* ---------- Q弹弹簧 ----------
-     全站交互共用同一条物理曲线，免得每个组件各弹各的、节奏对不上。
-     值不是手调的：tools/gen-spring.mjs 按二阶欠阻尼系统的阶跃响应采样，
-     过冲多少、几毫秒到峰值、多久稳住，都是算出来的（脚本会打出曲线图）。
-       --sp-pop   ζ=0.45 ω=20  540ms   过冲 20.5%，176ms 到峰值  —— 文字、按钮"弹一下"
-       --sp-soft  ζ=0.62 ω=22  420ms   过冲  8.4%                —— 位移大的元素（照片、卡片），弹过头会晃
-       --sp-tap   按下时用：要快要稳，不能弹，否则像接触不良
-     先写"只过冲一次"的 cubic-bezier 给不支持的浏览器兜底，
-     再由下面的 @supports 换成真弹簧 —— 带回弹的那一下。 */
-  --sp-pop:cubic-bezier(.2,1.5,.4,1);
-  --sp-soft:cubic-bezier(.25,1.3,.5,1);
-  --sp-tap:cubic-bezier(.3,.7,.4,1);
-
-  /* 首屏关键位置，改这几个值就能整体挪动构图。
-     先用 vh 打底，支持 svh 的浏览器再由下面的 @supports 覆盖 ——
-     因为 svh 不被支持时会让整个 min() 失效，进而让 height 变成 auto，
-     绝对定位的人物就会尺寸失控。 */
-  --hero-name-top:15vh;
-  --hero-name-bottom:28px;
-  --hero-portrait-h:min(72vh,740px);
-  --hero-portrait-bottom:0;
+  font-family:Inter,'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  color:var(--ink); background:var(--paper);
+  text-rendering:optimizeLegibility;
+  -webkit-text-size-adjust:100%;
+  scroll-padding-top:calc(var(--head) + 15px);
+  scroll-behavior:smooth;
 }
-
-/* linear() 才是弹簧的真正来源：cubic-bezier 过冲一次之后就单调收敛，
-   做不出"回弹"那一下。不支持就保留上面两条降级值 —— 只弹一下，也不难看。 */
-@supports (transition-timing-function:linear(0,1)){
-  :root{
-    --sp-pop:linear(0,0.0657,0.2281,0.4387,0.6572,0.8542,1.0115,1.1213,1.1838,1.2051,1.1947,1.1632,1.1207,1.0757,1.0344,1.001,0.9773,0.9633,0.958,0.9595,0.9655,0.9741,0.9834,0.992,0.9991,1.0042,1.0073,1.0086,1);
-    --sp-soft:linear(0,0.0473,0.1631,0.3141,0.4752,0.6286,0.7634,0.8739,0.9585,1.0183,1.0564,1.0768,1.0835,1.0805,1.0714,1.0591,1.0456,1.0327,1.0212,1.0116,1.0043,0.999,0.9956,0.9937,0.9931,0.9932,0.9939,0.9949,1);
-  }
-}
-
-/* 移动端地址栏会收缩，svh 比 vh 更稳；不支持的浏览器保留上面的 vh 值 */
-@supports (height:100svh){
-  :root{
-    --hero-name-top:15svh;
-    --hero-name-bottom:28px;
-    --hero-portrait-h:min(72svh,740px);
-  }
-}
-
-/* ---------- 基础 ---------- */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{
-  margin:0;background:var(--ink);color:var(--paper);
-  font-family:var(--f-body);font-size:clamp(.95rem,.6vw + .8rem,1.0625rem);
-  line-height:1.65;font-weight:400;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-body.is-locked{overflow:hidden}
-img{max-width:100%;display:block;height:auto}
+body,p,h1,h2,h3,h4,ul,dl,dd,figure{margin:0}
+body{overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
-h1,h2,h3,p,ul,figure{margin:0;padding:0}
-ul{list-style:none}
-em{font-style:normal}
-::selection{background:var(--neon);color:var(--ink)}
-:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;padding:0;cursor:pointer;border:0}
+[hidden]{display:none!important}
+ul{padding:0;list-style:none}
+img,svg,picture{display:block}
+img{max-width:100%;height:auto}
+em,i{font-style:normal}
+details summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+::selection{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid #1768d4;outline-offset:5px}
+.sr,.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
+.skip:focus{position:fixed;z-index:20;top:8px;left:8px;background:var(--ink);color:white;padding:12px}
+.pad{padding-inline:var(--pad)}
+.arrow{width:1.03em;height:1.03em;flex:none;transition:transform .35s var(--ease)}
+.pill,.text-link,.actions,.brand,.available,.mast-actions,.links,.menu-toggle{display:inline-flex;align-items:center}
+.pill,.text-link{gap:.8em;font-size:clamp(15px,1.14vw,20px);font-weight:600}
+.pill{min-height:50px;justify-content:center;padding:.9em 1.55em;background:var(--ink);border-radius:100px;color:var(--paper);transition:background-color .25s,color .25s,transform .24s}
+.text-link{min-height:44px;gap:.45em}
+.actions{gap:clamp(20px,2.2vw,40px);flex-wrap:wrap}
+h2{font-size:clamp(45px,5.9vw,136px);letter-spacing:-.07em;line-height:1.13;font-weight:800;text-wrap:balance}
+.chapter{display:flex;align-items:center;gap:.8em;font-weight:600;font-size:clamp(15px,1.25vw,24px);line-height:1.5;margin-bottom:clamp(35px,4.2vw,80px)}
+.chapter span{font-variant-numeric:tabular-nums;font-size:.83em;display:flex;align-items:center;gap:.9em}
+.chapter span::after{content:"";width:clamp(24px,3vw,57px);height:1px;background:currentColor}
+.spread{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--gap)}
 
-.wrap{width:min(1360px,100% - var(--pad)*2);margin-inline:auto}
+/* Sticky navigation stays in normal document flow, even without scripts. */
+.mast{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-inline:var(--pad);height:var(--head);background:var(--paper)}
+.brand{gap:15px;font-size:clamp(17px,1.4vw,26px);letter-spacing:-.04em;font-weight:800;white-space:nowrap}
+.monogram{width:clamp(65px,5.9vw,110px)}
+.brand span{padding-inline-start:15px;border-left:1px solid #adaea5}
+.links{gap:clamp(16px,2.2vw,45px)}
+.links a,.available,.menu-toggle{min-height:44px;font-size:clamp(15px,1.08vw,20px);font-weight:600;white-space:nowrap}
+.links a{display:flex;align-items:center;position:relative}
+.links a::after{position:absolute;content:"";right:0;bottom:3px;left:0;height:3px;background:var(--red);transform-origin:left;transform:scaleX(0);transition:transform .32s var(--ease)}
+.links a[aria-current]::after,.links a:hover::after{transform:scaleX(1)}
+.links a [aria-hidden]{display:none}
+.available{gap:11px}
+.available i{width:9px;height:9px;border-radius:100%;background:var(--red);box-shadow:0 0 0 4px #ff512925}
+.menu-toggle{gap:11px}
+.menu-toggle i{display:block;position:relative;width:23px;height:10px}
+.menu-toggle i::before,.menu-toggle i::after{position:absolute;content:"";inset:0 0 auto;height:2px;background:currentColor;transition:transform .3s var(--ease)}
+.menu-toggle i::after{top:8px}
+.menu-toggle[aria-expanded=true] i::before{transform:translateY(4px) rotate(45deg)}
+.menu-toggle[aria-expanded=true] i::after{transform:translateY(-4px) rotate(-45deg)}
 
-/* 颗粒质感 —— 让大面积黑不死板 */
+/* One photographic cover; the light trail moves independently of the sitter. */
+.hero{position:relative;isolation:isolate;overflow:hidden;height:calc(100vh - var(--head));height:calc(100svh - var(--head));min-height:540px;max-height:80vw;background:var(--paper)}
+/* Each word has its own native SVG advance table. Both animate on the same
+   beat; the open middle leaves clear space above the portrait. */
+.hero h1{
+  position:absolute;inset:3.5% 4.2% auto;height:min(12.5vw,21.8%);z-index:-2;
+  display:grid;grid-template-columns:1fr 1.1fr;column-gap:min(22.5vw,31.5vh);
+}
+.word{display:block;min-width:0;width:100%;height:100%;font-family:var(--display);font-size:380px;font-weight:400;fill:var(--ink);overflow:visible}
+.word:last-child{fill:var(--red)}
+[data-view]{cursor:zoom-in}
+@media(max-width:740px) and (orientation:portrait){
+  .hero h1{inset:2% 4.3% auto;height:20%;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));row-gap:3%}
+}
+.focus-field{position:absolute;width:min(74%,128vh);top:53%;left:50%;z-index:-1;transform:translate(-50%,-50%) rotate(-14deg);color:var(--red);pointer-events:none}
+.focus-field svg{width:100%;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--angle,0deg));transform-origin:center}
+/* Match the original full-length, uncropped master. The name sits above
+   the hairline even when the tablet's hero is shorter than the viewport. */
+.portrait{
+  --portrait-height:min(72vh,740px);
+  position:absolute;left:50%;top:max(min(19%,16vw),100% - var(--portrait-height));
+  height:var(--portrait-height);aspect-ratio:1115 / 1400;transform:translateX(-50%);
+}
+@supports(height:100svh){.portrait{--portrait-height:min(72svh,740px)}}
+.portrait picture,.portrait img{width:100%;height:100%}
+.portrait img{object-fit:contain}
+/* Narrow tablet heroes put the side captions beside the shoulders.
+   Feather only the shirt at those edges; leave the entire head intact. */
+@media(min-width:741px) and (max-width:1300px) and (max-aspect-ratio:4/3){
+  .portrait img{
+    mask-image:linear-gradient(#000 54%,transparent 65%),
+      radial-gradient(ellipse 31vw 64% at 50% 100%,#000 70%,transparent 100%);
+  }
+}
+.portrait:focus-visible{outline-offset:-6px}
+.intro,.hero-note{position:absolute;bottom:8%;max-width:26%;z-index:1}
+.intro{left:var(--pad)}
+.hero-name{font-weight:900;line-height:1.1;letter-spacing:-.08em;font-size:clamp(52px,5.6vw,125px)}
+.roles{font-size:clamp(15px,1.43vw,28px);font-weight:600;line-height:1.6;margin-top:.8em;white-space:nowrap}
+.roles i{color:#a44428;font-weight:400;padding-inline:.075em}
+.hero-note{right:var(--pad);display:grid;justify-items:start;gap:clamp(16px,1.8vw,35px)}
+.hero-note p{font-weight:700;font-size:clamp(20px,2.24vw,45px);line-height:1.28;letter-spacing:-.045em}
+.hero-note .arrow{transform:rotate(90deg)}
+
+/* Data strip, then editorial text. */
+.profile,.about,.work{background:var(--ink);color:var(--paper)}
+.profile{--fact-accent:#ff704c;padding-block:clamp(64px,6vw,126px) clamp(56px,5.8vw,106px)}
+.profile .chapter span,.work .chapter span,.about .chapter span{color:#ff704c}
+.profile dl{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.profile dl>div{display:flex;flex-direction:column-reverse;gap:12px;border-top:1px solid #555550;padding-top:clamp(28px,3.2vw,65px)}
+.profile dt{font-size:clamp(16px,1.3vw,25px);color:#c1c1b8}
+.profile dd{display:flex;align-items:baseline;font:400 clamp(45px,5.2vw,110px)/1.18 var(--display)}
+.profile dd span:not([data-count]){font-size:.65em}
+.profile [data-count]{font-variant-numeric:tabular-nums}
+.profile dd.zh{font:800 clamp(30px,3.95vw,90px)/1.55 'Noto Sans SC',sans-serif;letter-spacing:-.065em}
+.profile .sign{font-family:Zodiac,sans-serif;align-self:center;margin-left:.24em;font-weight:400;color:var(--fact-lit,var(--red))}
+/* A whole stat is one hit area. Only the value changes colour; its label
+   stays quiet and its layout never scales with the desktop button springs. */
+.profile dl>div{position:relative;isolation:isolate}
+.profile dl>div::before{content:"";position:absolute;inset:0;z-index:-1;background-color:var(--fact-bg,transparent)}
+.profile dd{color:var(--fact-lit,#f4f4f1)}
+.profile dd button{
+  display:flex;align-items:baseline;text-align:inherit;letter-spacing:inherit;
+  scale:none;transition:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.profile dd button::after{content:"";position:absolute;inset:0}
+.profile dd button:focus-visible{outline-color:var(--fact-accent)}
+.profile dl>div.is-lit,.profile dl:not(:has(.is-lit))>div:hover{--fact-lit:var(--fact-accent);--fact-bg:#17181b}
+@media(prefers-reduced-motion:no-preference){
+  .profile dd,.profile .sign{transition:color .4s}
+  .profile dl>div::before{transition:background-color .4s}
+}
+.about,.passions,.work,.skills,.contact{padding-block:clamp(76px,8vw,165px)}
+.about{border-top:1px solid #3a3b37}
+.about h2{font-size:clamp(36px,4.8vw,110px);letter-spacing:-.065em}
+.about em,.work h2 .period{color:#ff6845}
+.bio{max-width:43em;display:grid;gap:1.3em;font-size:clamp(17px,1.35vw,26px);line-height:1.87;color:#d6d7ce}
+.bio details{border-top:1px solid #54554d}
+.bio summary{display:flex;justify-content:space-between;align-items:center;padding:.8em 0;font-size:.94em;color:var(--paper)}
+.bio summary span{font-size:1.8em;font-weight:400;line-height:1;transition:transform .3s}
+.bio details[open] summary span{transform:rotate(45deg)}
+.bio details p{margin-top:.8em}
+
+/* Three contact prints, each with its own deep link. */
+.passions-head{align-items:end}
+.passions-head>p{justify-self:end;color:var(--muted);font-size:clamp(17px,1.55vw,33px);line-height:1.65;font-weight:600;margin-bottom:.4em}
+.frames{--frame-gap:clamp(17px,2.1vw,48px);display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:var(--frame-gap);margin-top:clamp(45px,5vw,100px)}
+.frame{min-width:0}
+.frame:nth-child(2){margin-top:5vw}
+.print,.feature-image{position:relative;display:block;isolation:isolate;overflow:hidden;background:#111}
+.print{aspect-ratio:1}
+.print img,.feature-image img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.caption h3{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin:clamp(19px,2vw,38px) 0 14px;font-size:clamp(28px,2.75vw,62px);font-weight:800;letter-spacing:-.06em}
+.caption h3 span[lang]{font-weight:600;color:var(--muted);font-size:clamp(14px,1.1vw,23px);letter-spacing:-.025em}
+.caption p,.feature-copy>p:not(.medium),.contact-body p,.lost main>p:not(.lost-number){line-height:1.78;font-size:clamp(16px,1.27vw,25px)}
+.caption p{color:#40413d;max-width:31em}
+/* Project previews: the city film and the playable tree. */
+.feature{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4.5vw;align-items:center;margin:clamp(42px,5vw,100px) 0 0}
+.feature-image{aspect-ratio:16/9;box-shadow:0 0 0 1px #ffffff21}
+.feature-image span{position:absolute;bottom:5%;right:3%;font-size:24px;background:var(--paper);color:var(--ink);border-radius:100%;padding:.65em}
+.medium{display:flex;align-items:center;gap:.8em;font-size:clamp(14px,1.2vw,23px);color:#dbdbd3}
+.medium span{font-size:.88em;color:#babab2;padding-left:.8em;border-left:1px solid #5d5d58}
+.feature h3{font-size:clamp(35px,4vw,88px);letter-spacing:-.07em;margin:.35em 0 .4em;line-height:1.25}
+.feature-copy>p:not(.medium){color:#cccfc5;max-width:32em}
+.feature .actions{margin-top:clamp(1.5rem,2.6vw,4rem)}
+.feature .pill{background:var(--red);color:var(--ink)}
+/* One reachable entrance on the photography spread. Its arrow is the
+   spring / magnetic target, not the full row or the Nikon lightbox link. */
+.album-link{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:5px 12px;margin-top:clamp(19px,1.7vw,38px);padding-block:clamp(13px,1.1vw,26px);
+  border-block:1px solid var(--line);scroll-margin-top:clamp(55px,22vh,184px);
+}
+.album-name{font-size:clamp(21px,1.85vw,42px);letter-spacing:-.04em;font-weight:800;line-height:1.25}
+.album-process{grid-column:1;display:flex;align-items:center;gap:.42em;font-size:clamp(14px,1.04vw,23px);font-weight:600;color:var(--muted)}
+.album-process svg{width:1.16em}
+.album-emblem{grid-area:1/2/3/3;display:grid;place-items:center;width:clamp(45px,3.9vw,78px);aspect-ratio:1;border-radius:50%;background:var(--red)}
+.album-emblem svg{width:52%}
+@media(max-width:740px){
+  .frame .album-link{order:-1;margin-top:0}
+  .album-name{font-size:clamp(23px,6.5vw,32px)}
+  .album-emblem{width:clamp(48px,13.5vw,60px)}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .album-process svg{transition:rotate .74s var(--ease)}
+  .album-link:is(:hover,:focus-visible) .album-process svg{rotate:52deg}
+  .album-link .album-name{transform-origin:left;scale:var(--size,none);transition:scale var(--duration) var(--curve)}
+  .album-emblem svg{transition:translate .4s var(--ease)}
+  .album-link:is(:hover,:focus-visible) .album-emblem svg{translate:7%}
+  .album-link:active .album-emblem svg{translate:0}
+}
+.icon{display:grid;place-items:center;border:1px solid #87877f;border-radius:50%;width:45px;height:45px;position:relative;transition:color .25s,background .25s,border-color .25s}
+
+.skills .spread{grid-template-columns: .8fr 1.2fr}
+.skills-lead{display:flex;flex-flow:column;justify-content:space-between;gap:32px}
+.signal{max-width:78%;width:410px;display:block;margin-block:35px}
+.skills ul{border-bottom:1px solid var(--line)}
+.skills li{display:grid;grid-template-columns:1.25fr 1fr;align-items:baseline;gap:20px;position:relative;padding-block:clamp(21px,2.24vw,55px);border-top:1px solid var(--line)}
+.skills b{font-size:clamp(18px,1.8vw,37px);font-weight:600;letter-spacing:-.045em}
+.skills li span{font-size:clamp(15px,1.18vw,23px);color:var(--muted);text-align:right}
+.skills li::after{content:"";position:absolute;bottom:-1px;height:2px;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform .45s var(--ease)}
+@media (hover:hover){.skills li:hover::after{transform:scaleX(1)}}
+.contact{background:var(--red);color:var(--ink);padding-block:clamp(64px,6vw,120px) clamp(52px,4.5vw,100px)}
+.contact .chapter{margin-bottom:clamp(48px,6vw,100px)}
+.contact-body,.address{display:flex;justify-content:space-between;gap:1em;align-items:flex-end}
+.contact-body h2{font-size:clamp(78px,13.2vw,300px);line-height:1.08;letter-spacing:-.09em}
+.contact-body p{font-weight:600;line-height:1.65;padding-bottom:.5em}
+.address{align-items:center;border-top:1px solid #1515128f;padding-top:clamp(30px,3vw,65px);margin-top:clamp(40px,4vw,85px)}
+.address a{display:flex;align-items:center;gap:.42em;font-weight:600;letter-spacing:-.06em;font-size:clamp(22px,4.6vw,103px);line-height:1.15}
+.address .arrow{width:.88em}
+.address button{border:1.5px solid;border-radius:70px;font-weight:600;padding:.75em 1.5em;min-height:46px;font-size:clamp(15px,1.2vw,28px);transition:background .25s,color .25s}
+.foot{display:flex;align-items:center;gap:2.8vw;color:var(--paper);background:var(--ink);padding-block:clamp(24px,2.7vw,50px);font-size:clamp(14px,1vw,24px)}
+.foot>.brand{margin-right:auto}
+.foot .text-link:last-child .arrow{transform:rotate(-45deg)}
+
+html:has(#viewer[open]){overflow:hidden}
+#viewer{inset:0;position:fixed;width:100%;max-width:none;height:100%;max-height:none;margin:auto;color:var(--paper);border:none;padding:0;background:#121310}
+#viewer:not([open]){display:none}
+#viewer::backdrop{background:#11120f}
+.viewer-inner{height:100%;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:clamp(14px,2.2vw,34px) var(--pad) max(env(safe-area-inset-bottom,0px),18px)}
+.viewer-head,.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewer-head h2{font-size:clamp(24px,2vw,44px)}
+.viewer-foot{justify-content:center;gap:clamp(24px,3vw,64px)}
+.viewer-foot p{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.icon{font-size:23px;line-height:1;min-width:45px}
+#viewer figure{display:grid;place-items:center;overflow:hidden;min-height:0}
+#view-image{display:block;touch-action:pan-y pinch-zoom;object-fit:contain;width:100%;height:100%;min-width:0;min-height:0}
+#viewer[data-photo="portrait"] #view-image{background:radial-gradient(ellipse at center bottom,#f3f2ec 0,#d8d8cf 85%);object-position:center bottom}
+.lost{display:grid;place-items:center;text-align:center;min-height:100vh;min-height:100svh;padding:30px 5vw}
+.lost-number{font:400 clamp(150px,23vw,320px)/1 var(--display);margin:.12em 0}
+.lost-number span{color:var(--red)}
+.lost h1{font-size:clamp(22px,3vw,64px);font-weight:800;letter-spacing:-.065em}
+.lost main>p:not(.lost-number){color:var(--muted);margin:.65em 0 1.4em}
+.lost .actions{justify-content:center}
+
+@media(hover:hover) and (pointer:fine){
+  .pill:hover,.address button:hover{color:var(--ink);background:var(--red)}
+  .address button:hover{color:white;background:var(--ink)}
+  .feature .pill:hover{background:var(--paper)}
+  .icon:hover{color:var(--ink);background:var(--red);border-color:var(--red)}
+}
+
+@media(max-width:1020px){
+  .brand span{display:none}
+  .skills .spread{grid-template-columns: .7fr 1.3fr}
+  .feature{gap:3.5vw;grid-template-columns:1.25fr 1fr}
+  .hero-name{font-size:clamp(40px,6.5vw,64px)}
+  .hero-note p{font-size:23px}
+  .feature-copy .actions{gap:18px;margin-top:22px}
+  .intro,.hero-note{bottom:7%}
+  .roles{font-size:14px}
+}
+@media(max-width:820px){
+  :root{--head:66px;--pad:5.2vw}
+  .brand span{display:block}
+  .monogram{width:58px}
+  .mast-actions{gap:26px}
+  .available{font-size:14px}
+  .mast{flex-wrap:wrap;height:auto;min-height:var(--head);gap:0}
+  .mast:not(.enhanced){position:relative}
+  .mast:not(.enhanced) .brand,.mast:not(.enhanced) .mast-actions{height:var(--head)}
+  .links{order:3;display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:100%;background:var(--paper)}
+  .links a{justify-content:center;border-top:1px solid var(--line);min-height:48px}
+  .enhanced .links{position:absolute;top:100%;left:0;padding:8px var(--pad) 22px;display:none;grid-template-columns:1fr 1fr;gap:0 var(--gap);box-shadow:0 18px 30px #1111101a;max-height:calc(100svh - var(--head));overflow:auto}
+  .enhanced.open .links{display:grid}
+  .enhanced .links a{justify-content:flex-start;gap:.7em;font-size:20px;min-height:62px}
+  .links a [aria-hidden]{display:inline;font-size:13px;color:#61625b}
+  .links a::after{display:none}
+  .links a[aria-current] [aria-hidden]{color:#ae3212}
+  .menu-toggle{display:inline-flex}
+  .hero{min-height:570px;max-height:111vw}
+  .portrait{--portrait-height:54vh;max-height:108%;top:max(18%,min(24vh - var(--head),100% - var(--portrait-height)))}
+  @supports(height:100svh){
+    .portrait{--portrait-height:54svh;top:max(18%,min(24svh - var(--head),100% - var(--portrait-height)))}
+  }
+  .intro,.hero-note{max-width:30%;bottom:6%}
+  .hero-note p{font-size:20px}
+  .hero-note .pill{font-size:14px;padding:.8em 1em;min-height:44px}
+  .focus-field{width:95%;top:46%}
+  .bio{font-size:16px}
+  .spread{grid-template-columns:1fr}
+  .about h2{font-size:clamp(32px,6.8vw,54px)}
+  .passions-head{grid-template-columns:1.3fr .7fr}
+  .passions-head>p{font-size:15px}
+  .feature{grid-template-columns:1fr;gap:28px}
+  .feature-copy>p:not(.medium){max-width:100%}
+  .contact-body{align-items:flex-start;flex-direction:column}
+  .skills .spread{grid-template-columns:1fr}
+  .skills-lead{flex-direction:row;align-items:end}
+  .skills-lead br{display:none}
+  .signal{margin:0;width:31%}
+  .address a{font-size:4.8vw}
+  .foot{gap:20px}
+  .foot .text-link{font-size:14px}
+}
+@media(min-width:821px){.menu-toggle{display:none}}
+@media(max-width:740px){
+  :root{--pad:5.6vw}
+  .hero{height:calc(100svh - var(--head));min-height:590px;max-height:176vw}
+  .hero-stage::after{position:absolute;inset:auto 0 0;height:26%;content:"";background:linear-gradient(0deg,#111310f2 0%,#1416139a 53%,transparent);pointer-events:none}
+  .intro,.hero-note{bottom:5%;color:white;max-width:none}
+  .hero-note p{display:none}
+  .hero-note .pill{background:var(--red);color:var(--ink);font-weight:700}
+  .hero-name{font-size:clamp(39px,10.2vw,55px)}
+  .roles{font-size:clamp(13px,3.65vw,18px);margin-top:8px}
+  .roles i{color:#ff795c}
+  .focus-field{top:49%;width:140%}
+  h2{font-size:clamp(38px,9vw,68px)}
+  .profile dl{grid-template-columns:repeat(2,1fr);gap:32px 5vw}
+  .profile dl>div{gap:6px;padding-top:17px}
+  .profile dd{font-size:clamp(45px,10.6vw,68px)}
+  .profile dd.zh{font-size:clamp(29px,8.3vw,54px)}
+  .profile dt{font-size:15px}
+  .passions-head{grid-template-columns:1fr}
+  .passions-head>p{display:none}
+  .frames{grid-template-columns:1fr;gap:48px}
+  /* On a single track, read the title and note before opening the print.
+     Keep the same links; Tab and assistive traversal follow the visual order. */
+  .frame{display:flex;flex-direction:column;gap:19px;reading-flow:flex-visual}
+  .frame:nth-child(2){margin:0}
+  .frame .caption{order:-2}
+  .frame .caption h3{margin-top:0}
+  .frame .caption p{max-width:100%}
+  .skills-lead h2{font-size:clamp(35px,8vw,59px)}
+  .skills-lead{gap:12px}
+  .skills .signal{width:25%;margin-bottom:4px}
+  .skills li{grid-template-columns:1fr;gap:5px;padding-block:19px}
+  .skills li span{text-align:left}
+  .contact-body h2{font-size:19.5vw}
+  .contact-body p{font-size:clamp(15px,3.9vw,18px)}
+  .address{align-items:start;flex-direction:column;gap:24px}
+  .address a{font-size:6.1vw}
+  .foot{display:grid;grid-template-columns:1fr auto;gap:12px 16px}
+  .foot>:nth-child(even){justify-self:end}
+  .foot>:nth-child(3){justify-self:start}
+}
+@media(max-width:540px){
+  .mast-actions .available{display:none}
+  .brand{gap:10px}
+  .brand span{padding-left:11px;font-size:16px}
+}
+@media(max-width:355px){
+  .hero-note .pill{font-size:13px;gap:4px;padding:.7em .86em}
+  .roles{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  :root{--head:54px}
+  .hero{height:calc(100svh - var(--head));min-height:310px;max-height:none}
+  .intro,.hero-note{color:var(--ink);bottom:8%}
+  .hero-stage::after{display:none}
+  .hero-name{font-size:clamp(34px,5.2vw,48px)}
+  .hero-note p{display:none}
+  .hero-note .pill{font-size:14px}
+  .roles{font-size:13px}
+  .focus-field{width:72%;top:52%}
+  .enhanced .links a{min-height:48px}
+}
+@media(prefers-reduced-motion:no-preference){
+  body.is-hero .focus-field svg{animation:trace .9s var(--ease) both}
+  #viewer[open] .viewer-inner{animation:arrive .32s var(--ease) both}
+  .skills:has(li.is-in) .signal path:last-child{animation:scope 1.15s var(--ease) both}
+}
+@keyframes arrive{from{opacity:0;translate:0 13px}to{opacity:1;translate:0 0}}
+@keyframes develop{from{opacity:.1;translate:0 3%}to{opacity:1;translate:0 0}}
+@keyframes trace{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+@keyframes scope{from{stroke-dasharray:0 990}to{stroke-dasharray:990 0}}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* The welcome cover is part of the page, not a loading gate. */
+.welcome{isolation:isolate;position:relative;overflow:hidden;min-height:100vh;min-height:100svh;padding:0 var(--pad);display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:32px;background:#040504;color:var(--paper)}
+.cover-bar,.cover-foot{display:flex;justify-content:space-between;align-items:center;min-height:calc(var(--head) + 16px);gap:18px}
+.cover-bar .brand span{display:block;border-color:#777872;letter-spacing:-.04em;font-weight:600}
+@media(max-width:430px){
+  .welcome .cover-bar{gap:8px}
+  .cover-bar .brand{gap:clamp(8px,2.5vw,11px)}
+  .cover-bar .brand span{font-size:clamp(13px,3.9vw,16px);padding-left:clamp(7px,2.3vw,11px)}
+  .cover-bar .monogram{width:clamp(46px,14vw,58px)}
+  .foot>:nth-child(2){font-size:clamp(12px,3.55vw,14px)}
+}
+.cover-foot{justify-content:flex-start;font-size:clamp(14px,1.24vw,23px);font-weight:600;color:#c3c4c0}
+.cover-foot .arrow{transform:rotate(135deg)}
+.cover-copy{position:relative;padding-block:8px;justify-self:start}
+.cover-copy h2{font-size:clamp(62px,min(7.65vw,13.5vh),192px);line-height:1.1;font-weight:900;letter-spacing:-.06em}
+.cover-copy .period{color:var(--red)}
+.cover-copy .pill{background:var(--red);color:var(--ink);font-size:clamp(17px,1.35vw,30px);min-height:54px;gap:1.25em;padding:1em 1.7em;margin-top:clamp(34px,4vw,80px);font-weight:600}
+.cover-copy .pill .arrow,.cover-bar .arrow{transform:rotate(90deg)}
+.cover-bar :focus-visible,.cover-copy :focus-visible,.cover-foot :focus-visible{outline-color:white}
+.exposure{position:absolute;right:-2%;top:50%;width:min(58vw,106vh);opacity:.89;aspect-ratio:1;z-index:-1;transform:translateY(-50%);pointer-events:none}
+.exposure picture{position:absolute;inset:7%;mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);background:#040504;transform:translate(var(--cx,0),var(--cy,0)) rotate(var(--turn,0deg))}
+.exposure img{width:100%;height:100%;mix-blend-mode:screen}
+#hero{scroll-margin-top:-15px;outline:none}
+@media(hover:hover) and (pointer:fine){
+  .cover-copy .pill:hover{background:var(--paper)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .pill:hover,.address button:hover{transform:translateY(-2px)}
+  .text-link:hover .arrow,.address a:hover .arrow,.feature-image:hover .arrow{transform:translate(3px,-3px)}
+  .print:hover img,.feature-image:hover img{transform:scale(1.045)}
+  .foot .text-link:last-child:hover .arrow{transform:translateY(-3px) rotate(-45deg)}
+  .cover-bar .text-link:hover .arrow{transform:translate(3px,3px) rotate(90deg)}
+  .cover-foot .text-link:hover .arrow{transform:translateY(3px) rotate(135deg)}
+}
+@media(min-width:741px) and (max-width:1030px) and (orientation:portrait){
+  .hero{min-height:0;max-height:89vw}
+  .hero-note .pill{font-size:14px;padding:.8em 1em}
+  .hero-name{font-size:5.2vw}
+  .roles{font-size:13px}
+  .intro,.hero-note{bottom:9%;max-width:23%}
+}
+@media(max-width:1023px) and (orientation:portrait){
+  .welcome{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:0}
+  .cover-bar,.cover-foot{min-height:var(--head)}
+  .cover-copy{padding-top:8svh;margin-bottom:auto}
+  .cover-copy h2{font-size:min(12.8vw,13svh)}
+  .cover-copy .pill{margin-top:25px;min-height:49px;font-size:16px}
+  .exposure{top:auto;bottom:6.5%;width:min(111vw,54svh);right:-8%;transform:none}
+  .cover-foot{font-size:14px}
+  .cover-foot .text-link,.cover-bar .text-link{font-size:14px}
+}
+@media(max-width:740px) and (orientation:portrait){
+  .hero{max-height:199vw;min-height:min(157vw,max(112vw,calc(100svh - var(--head))))}
+  .portrait{top:23%;max-height:77%}
+  .hero-stage::after{height:28%;background:linear-gradient(0deg,#151714 0%,#141613ab 56%,transparent)}
+}
+@media(orientation:landscape) and (max-height:560px){
+  .cover-copy h2{font-size:12.4vh}
+  .welcome{gap:0}
+  .cover-copy{padding-block:4px}
+  .cover-bar,.cover-foot{min-height:48px}
+  .cover-copy .pill{min-height:40px;font-size:14px;padding:.75em 1.3em;margin-top:16px}
+  .exposure{width:90vh}
+}
+@media(prefers-reduced-motion:no-preference){
+  .exposure picture,.focus-field svg{transition:transform .5s var(--ease)}
+  body.is-ready .exposure picture{animation:develop .82s var(--ease) both}
+}
+
+@media(max-width:540px) and (max-height:670px) and (orientation:portrait){
+  .cover-copy{padding-top:2.5vh}
+  .cover-copy .pill{margin-top:17px;min-height:44px;padding-block:.72em}
+  .exposure{width:min(100vw,52svh);bottom:8%;right:-8%}
+}
+
+/* Desktop button springs, sampled by tools/gen-spring.mjs. The control owns
+   input; large photos and navigation labels move separately from their hit boxes.
+   Scale, translation and each icon's existing transform stay independent. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :root{
+    --sp-pop:cubic-bezier(.2,1.5,.4,1);
+    --sp-soft:cubic-bezier(.25,1.3,.5,1);
+    --sp-tap:cubic-bezier(.3,.7,.4,1);
+  }
+  @supports (transition-timing-function:linear(0,1)){
+    :root{
+      --sp-pop:linear(0,0.0657,0.2281,0.4387,0.6572,0.8542,1.0115,1.1213,1.1838,1.2051,1.1947,1.1632,1.1207,1.0757,1.0344,1.001,0.9773,0.9633,0.958,0.9595,0.9655,0.9741,0.9834,0.992,0.9991,1.0042,1.0073,1.0086,1);
+      --sp-soft:linear(0,0.0473,0.1631,0.3141,0.4752,0.6286,0.7634,0.8739,0.9585,1.0183,1.0564,1.0768,1.0835,1.0805,1.0714,1.0591,1.0456,1.0327,1.0212,1.0116,1.0043,0.999,0.9956,0.9937,0.9931,0.9932,0.9939,0.9949,1);
+    }
+  }
+
+  /* Come back in 300 ms, spring toward the target in 540 ms and compress
+     without overshoot in 120 ms. Hover and keyboard focus share a target. */
+  :is(a,button,summary){
+    --up:1.045;--down:.955;
+    --curve:cubic-bezier(.34,1.3,.64,1);
+    --duration:.3s;
+  }
+  a.brand{--up:1.05;--down:.96}
+  .links a{--up:1.16;--down:.94}
+  .icon,.menu-toggle{--up:1.08;--down:.88}
+  .menu-toggle{--rise:.5s}
+  .caption a{display:inline-block;--up:1.07;--down:.96;transform-origin:left}
+  .intro,summary,.feature-image,.portrait{
+    --up:1.012;--down:.99;--spring:var(--sp-soft)
+  }
+  .print{--up:1.02;--down:.99;--spring:var(--sp-soft);--rise:.42s}
+  .cover-foot a,.foot .text-link{--up:1;--down:.94}
+  .cover-foot a{--down:.96}
+  :is(a,button,summary):is(:hover,:focus-visible){
+    --size:var(--up);--icon-size:1.08;
+    --curve:var(--spring,var(--sp-pop));--duration:var(--rise,.54s);
+    --icon-curve:var(--sp-pop);
+  }
+  :is(a,button,summary):active{
+    --size:var(--down);--icon-size:.88;
+    --curve:var(--sp-tap);--icon-curve:var(--sp-tap);--duration:.12s;
+  }
+  /* These selectors intentionally omit the static logotype on the cover. */
+  a.brand,.pill,.text-link,.available,.intro,.caption a,.address a,
+  button,.icon,summary,.links .nav-word,.print,.feature-image,.portrait picture{
+    scale:var(--size,none);
+    --pop:scale var(--duration) var(--curve);
+    transition:var(--pop),color .25s,background-color .25s,border-color .25s;
+  }
+  .portrait picture{transform-origin:50% 68%}
+  .menu-toggle,.available,.text-link,a.brand{position:relative}
+  .cover-foot a:not(.magnet),.foot .text-link:not(.magnet){
+    transition:var(--pop),translate var(--duration) var(--curve);
+  }
+  .cover-foot a:is(:hover,:focus-visible){translate:0 5px}
+  .foot .text-link:is(:hover,:focus-visible){translate:0 -3px}
+  .cover-foot a:active{translate:0 1px}
+  .foot .text-link:active{translate:0 0}
+  .album-emblem,.feature-image>span,.bio summary span{scale:var(--icon-size,none)}
+  /* A stationary focus / click target surrounds a moving ink layer. Hold the
+     original box, margins and padding, including near the edge of a button. */
+  .magnet{
+    --pull:var(--pull-x,0px) var(--pull-y,0px);
+    --pull-time:.28s;
+    position:relative;
+    isolation:isolate;
+    scale:none!important;
+    translate:none!important;
+    transform:none!important;
+    background:transparent!important;
+    border-color:transparent!important;
+  }
+  .magnet>.button-face{
+    display:inline-flex;align-items:center;justify-content:inherit;gap:inherit;
+    padding:0;border:0;pointer-events:none;
+  }
+  .caption .button-face,.icon .button-face,#copy .button-face{display:block}
+  .magnet>.button-face,.magnet::before{
+    scale:var(--size,none);
+    translate:var(--pull);
+    transform:translateY(var(--lift-button,0px));
+    transition:var(--pop),translate var(--pull-time) var(--ease),
+               transform var(--duration) var(--curve),color .25s,background-color .25s,border-color .25s;
+    pointer-events:none;
+  }
+  .magnet:is(.pill,.icon,#copy)::before{
+    position:absolute;content:"";inset:0;z-index:-1;border-radius:inherit;
+    background:var(--fill,transparent);
+  }
+  .magnet:is(.icon,#copy)::before{inset:-1px;border:1px solid var(--rim,currentColor)}
+  .magnet.icon{--rim:#87877f}
+  .magnet.pill{--fill:var(--ink)}
+  .cover-copy .magnet.pill,.feature .magnet.pill{--fill:var(--red)}
+  .magnet:is(.icon,.pill):hover{--fill:var(--red);--rim:var(--red)}
+  .cover-copy .magnet.pill:hover,.feature .magnet.pill:hover{--fill:var(--paper)}
+  .magnet:is(#copy,.pill):hover{--lift-button:-2px}
+  #copy.magnet:hover{--fill:var(--ink)}
+  .cover-foot .magnet:is(:hover,:focus-visible){--lift-button:5px}
+  .cover-foot .magnet:active{--lift-button:1px}
+  .foot .magnet.text-link:is(:hover,:focus-visible){--lift-button:-3px}
+  .foot .magnet.text-link:active{--lift-button:0px}
+  .links .nav-word,.album-emblem,.feature-image>span,.bio summary span{
+    pointer-events:none;
+    translate:var(--pull-x,0px) var(--pull-y,0px);
+    transition:scale var(--duration) var(--icon-curve,var(--curve)),translate .28s var(--ease),
+               transform .3s,color .25s,background-color .25s,border-color .25s;
+  }
+  @media(max-width:740px) and (orientation:portrait){
+    .hero-note .magnet.pill{--fill:var(--red)}
+  }
+  .text-link .arrow,.feature-image .arrow,.address .arrow{
+    transition:transform var(--duration) var(--icon-curve,var(--curve));
+  }
+}
+
+
+/* The independent opening, navigation, and ambient layers. They never own a
+   hit target. The cover holds its place as the document slides over it. */
 .grain{position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
 .grain::after{
-  /* 尺寸只要比视口大一圈就够：动画最大位移是自身尺寸的 6%（120% × 6% = 7.2%），
-     四周各留 10% 就不会露边。
-     原来是 inset:-150% + 400%×400%，也就是视口的 16 倍 ——
-     手机上 390×844 @DPR3 算下来是 4700 万像素的一层纹理，显存和栅格化直接爆掉。
-     这是移动端掉帧的头号嫌疑，虽然本地无头环境量不出主线程开销
-     （手机用的是 TBDR 架构，吃的是显存带宽，不是主线程）。 */
   content:'';position:absolute;inset:-10%;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain 6s steps(6) infinite;
@@ -145,1096 +589,192 @@ em{font-style:normal}
   40%{transform:translate(4%,-5%)}60%{transform:translate(-3%,6%)}
   80%{transform:translate(6%,2%)} 100%{transform:translate(0,0)}
 }
-
-/* 滚动进度条 */
-.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--neon);z-index:9500;transition:width .1s linear}
-
-/* ---------- 预加载 ---------- */
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:var(--red);z-index:9500;transition:transform .1s linear}
 .loader{position:fixed;inset:0;z-index:9800;background:var(--ink);display:grid;place-items:center;transition:opacity .6s var(--ease),visibility .6s}
 .loader.is-done{opacity:0;visibility:hidden}
 .loader__inner{width:min(420px,72vw);text-align:center}
-.loader__num{font-family:var(--f-display);font-size:clamp(4rem,14vw,9rem);line-height:.9;color:var(--neon);letter-spacing:.02em}
-.loader__bar{height:2px;background:var(--ink-3);margin:1.5rem 0 1rem;overflow:hidden}
-.loader__bar i{display:block;height:100%;width:0;background:var(--neon)}
-.loader__label{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--mute)}
-
-/* ---------- 导航 ---------- */
-.nav{
-  position:fixed;top:0;left:0;right:0;z-index:9200;
-  display:flex;align-items:center;gap:2rem;
-  padding:clamp(1rem,2.2vw,1.6rem) var(--pad);
-  transition:transform .45s var(--ease),background .45s,border-color .45s,backdrop-filter .45s;
-  border-bottom:1px solid transparent;
-}
-.nav.is-stuck{background:rgba(17,17,18,.72);backdrop-filter:blur(14px);border-bottom-color:var(--ink-3)}
-.nav.is-hidden{transform:translateY(-105%)}
-
-.nav__logo{
-  display:flex;align-items:center;gap:.7rem;font-weight:700;letter-spacing:.02em;
-  transition-property:transform;
-  transition-duration:.3s;
-  transition-timing-function:cubic-bezier(.34,1.3,.64,1);
-}
-.nav__logo:hover{
-  transform:scale(1.05);
-  transition-duration:.54s;
-  transition-timing-function:var(--sp-pop);
-}
-.nav__logo:active{
-  transform:scale(.96);
-  transition-duration:.12s;
-  transition-timing-function:var(--sp-tap);
-}
-.nav__mark{
-  display:grid;place-items:center;width:34px;height:34px;flex:none;
-  background:var(--neon);color:var(--ink);
-  font-family:var(--f-display);font-size:1.15rem;line-height:1;
-  transition:transform .4s var(--ease),border-radius .4s var(--ease);
-}
-.nav__logo:hover .nav__mark{transform:rotate(-8deg);border-radius:50%}
-.nav__name{display:flex;flex-direction:column;line-height:1.15;font-size:.95rem}
-.nav__name em{font-size:.62rem;letter-spacing:.2em;color:var(--mute);font-weight:500;text-transform:uppercase}
-
-.nav__links{display:flex;gap:.4rem;margin-left:auto}
-.nav__links a{
-  position:relative;padding:.5rem .85rem;border-radius:100px;
-  font-size:.86rem;color:#cfd1d4;transition:color .3s,background .3s;
-}
-.nav__links a::before{
-  content:'';position:absolute;left:50%;bottom:.32rem;width:0;height:1px;background:var(--neon);
-  transform:translateX(-50%);transition:width .35s var(--ease);
-}
-.nav__links a:hover{color:var(--neon);background:rgba(255,255,255,.04)}
-.nav__links a:hover::before{width:44%}
-
-/* 导航文字：悬停时"Q弹"放大。
-   只放大【文字】，不放大胶囊底 —— 用户要的是"这几个字稍微放大"，
-   底也跟着涨会显得整块在挤，反而糊。
-   曲线不是手调的 cubic-bezier，而是按二阶欠阻尼弹簧的阶跃响应采样出来的
-   （node tools/gen-spring.mjs 0.45 20 540 → ζ=0.45 / ω=20 / 540ms）：
-   冲过头 20.5%（176ms 时最大）→ 回弹到 0.958 → 稳住。
-   那一下"过头再回来"才是 Q 弹的物理来源，cubic-bezier 做不出这个回弹。
-   不支持 linear() 的浏览器用上一行的 cubic-bezier，只过冲一次、不回弹，也不难看。 */
-.nav__links a > span{
-  display:inline-block;              /* 行内元素不吃 transform，必须先转成 inline-block */
-  transition-property:transform;
-  transition-duration:.3s;
-  transition-timing-function:cubic-bezier(.34,1.3,.64,1);
-}
-.nav__links a:hover > span,
-.nav__links a:focus-visible > span{
-  transform:scale(1.16);
-  transition-duration:.54s;
-  transition-timing-function:cubic-bezier(.2,1.5,.4,1);
-  transition-timing-function:linear(0,0.0657,0.2281,0.4387,0.6572,0.8542,1.0115,1.1213,1.1838,1.2051,1.1947,1.1632,1.1207,1.0757,1.0344,1.001,0.9773,0.9633,0.958,0.9595,0.9655,0.9741,0.9834,0.992,0.9991,1.0042,1.0073,1.0086,1);
-}
-/* 按下时先压一下，松手再弹回来 —— 手感上的"捏了一下"。
-   压得快、回得弹，两个方向用不同时长，这是 Q 弹的关键。
-   注意这里必须显式给缓动：不写的话会从 :hover 继承那条 540ms 的弹簧，
-   被压进 120ms 里就成了 39ms 一次的小抖动，看着像故障。 */
-.nav__links a:active > span{
-  transform:scale(.94);
-  transition-duration:.12s;
-  transition-timing-function:cubic-bezier(.3,.7,.4,1);
-}
-
-/* 按钮 */
-.btn{
-  position:relative;display:inline-flex;align-items:center;gap:.55rem;
-  padding:.78rem 1.5rem;border-radius:100px;overflow:hidden;
-  font-size:.86rem;font-weight:600;letter-spacing:.01em;
-  border:1px solid var(--ink-3);cursor:pointer;
-  /* 磁吸效果由 main.js 往 style.transform 写内联值，所以"Q弹"只能挂在 scale 上：
-     写 transform:scale() 会被内联样式直接盖掉，等于白写。
-     scale 和 transform 是两个独立属性、会叠加，磁吸平移 + 弹性缩放互不干扰。 */
-  transition-property:color,border-color,transform,scale;
-  transition-duration:.35s,.35s,.35s,.3s;
-  transition-timing-function:var(--ease),var(--ease),var(--ease),cubic-bezier(.34,1.3,.64,1);
-}
-.btn:hover{
-  scale:1.045;
-  transition-duration:.35s,.35s,.35s,.54s;
-  transition-timing-function:var(--ease),var(--ease),var(--ease),var(--sp-pop);
-}
-.btn:active{
-  scale:.955;
-  transition-duration:.35s,.35s,.35s,.12s;
-  transition-timing-function:var(--ease),var(--ease),var(--ease),var(--sp-tap);
-}
-.btn span{position:relative;z-index:1}
-/* 霓虹底从下方推上来，是"擦除"不是"撞击"。
-   全站的擦除类动效（这条、卡片下沿、菜单下划线、技能条）都保持平滑缓动，不加弹簧：
-   给一根线加过冲，多出来的部分会被 overflow 裁掉，看不出来，等于白加；
-   弹簧留给真正有位移和缩放的地方，节奏才不会糊成一片。 */
-.btn::before{
-  content:'';position:absolute;inset:0;background:var(--neon);
-  transform:translateY(101%);transition:transform .45s var(--ease);
-}
-.btn:hover::before{transform:translateY(0)}
-.btn--neon{background:var(--neon);color:var(--ink);border-color:var(--neon)}
-.btn--neon::before{background:var(--paper)}
-.btn--neon:hover{color:var(--ink)}
-.btn--ghost{color:var(--paper)}
-.btn--ghost:hover{color:var(--ink);border-color:var(--neon)}
-.btn--big{padding:1.15rem 2.2rem;font-size:clamp(.95rem,1.6vw,1.15rem)}
-
-.nav__burger{
-  display:none;margin-left:auto;width:42px;height:42px;background:none;
-  border:1px solid var(--ink-3);border-radius:50%;cursor:pointer;padding:0;position:relative;
-  transition-property:transform;
-  transition-duration:.3s;
-  transition-timing-function:cubic-bezier(.34,1.3,.64,1);
-}
-.nav__burger:hover{
-  transform:scale(1.08);
-  transition-duration:.5s;
-  transition-timing-function:var(--sp-pop);
-}
-/* 按下缩得比按钮狠一点（.88）：这个圆只有 42px，
-   缩得少看不出"捏到了"，缩得再多会有种整颗瘪下去的感觉。 */
-.nav__burger:active{
-  transform:scale(.88);
-  transition-duration:.12s;
-  transition-timing-function:var(--sp-tap);
-}
-.nav__burger i{position:absolute;left:50%;width:16px;height:1.5px;background:var(--paper);transform:translateX(-50%);transition:transform .35s var(--ease),opacity .3s}
-.nav__burger i:nth-child(1){top:17px}
-.nav__burger i:nth-child(2){top:23px}
-.nav__burger[aria-expanded="true"] i:nth-child(1){transform:translateX(-50%) translateY(3px) rotate(45deg)}
-.nav__burger[aria-expanded="true"] i:nth-child(2){transform:translateX(-50%) translateY(-3px) rotate(-45deg)}
-
-/* 移动端菜单 */
-.menu{
-  position:fixed;inset:0;z-index:9100;background:var(--ink);
-  display:flex;flex-direction:column;justify-content:center;gap:.4rem;
-  padding:0 var(--pad);
-  clip-path:inset(0 0 100% 0);transition:clip-path .6s var(--ease);
-}
-.menu.is-open{clip-path:inset(0 0 0 0)}
-.menu a{
-  position:relative;
-  display:flex;align-items:baseline;gap:1rem;
-  font-family:var(--f-cn);font-size:clamp(2rem,10vw,3.4rem);font-weight:800;
-  padding:.35rem 0;border-bottom:1px solid var(--ink-3);
-  /* 右移改用 transform，不再动 padding-left。
-     padding 是布局属性，每帧都要重排；整行文字又大，在手机上这一下很贵。
-     transform 只走合成器，还能顺手弹起来。
-     注意别把位移挂到 ::after 那根下划线上 —— 它是 left:0 的绝对定位元素，
-     跟着动的话线就跟着跑了。 */
-  /* 基础态就用弹簧、时长给足：
-     · 手机上按下→松手走的就是这条 —— 松手要弹回来，不能软塌塌地滑回去
-     · 桌面上悬停进入也走这条，和导航其它项节奏一致
-     按下那条单独覆盖成 --sp-tap（快而稳），两个方向的性格才分得开。 */
-  transition-property:color,transform;
-  transition-duration:.3s,.5s;
-  transition-timing-function:var(--ease),var(--sp-pop);
-  /* 手机上没有任何 hover，点击时必须有即时反馈，否则手感是"点了没反应" */
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-}
-/* 右侧箭头：通用的"这是链接"信号。
-   margin-left:auto 把它顶到最右，和左边的序号把整行框起来 ——
-   一眼就看得出这是一行可以点的东西，而不是一段静态文字。 */
-.menu a > i{
-  margin-left:auto;font-style:normal;font-size:.42em;line-height:1;
-  color:var(--mute-2);
-  transition:color .3s,transform .35s var(--ease);
-}
-/* 悬停/按下时底部霓虹线从左铺开，和技能条、图片下沿同一套语言 */
-.menu a::after{
-  content:'';position:absolute;left:0;bottom:-1px;height:1px;width:0;
-  background:var(--neon);transition:width .5s var(--ease);
-}
-.menu a:hover,
-.menu a:focus-visible{
-  color:var(--neon);
-  transform:translateX(.6rem);
-}
-.menu a:hover > i,
-.menu a:focus-visible > i{color:var(--neon);transform:translate(4px,-4px)}
-.menu a:hover::after,
-.menu a:focus-visible::after{width:100%}
-/* 按下：往回缩一点 + 轻微压扁，给"确实点到了"的反馈。
-   位移比 hover 小是故意的 —— 手指按下去时整行后退，手感像按了个实体按键。 */
-.menu a:active{
-  color:var(--neon);
-  transform:translateX(.35rem) scale(.975);
-  transition-duration:.3s,.12s;
-  transition-timing-function:var(--ease),var(--sp-tap);
-}
-.menu a:active > i{color:var(--neon);transform:translate(4px,-4px)}
-.menu a:active::after{width:100%}
-/* 键盘用户也要看得见焦点，否则只有鼠标的人知道自己在哪 */
-.menu a:focus-visible{outline:none}
-.menu b{font-family:var(--f-display);font-size:.85rem;color:var(--neon);font-weight:400}
-
-/* ---------- 自定义光标 ---------- */
+.loader__num{font-family:var(--display);font-size:clamp(4rem,14vw,9rem);line-height:.9;color:var(--red);letter-spacing:.02em}
+.loader__bar{height:2px;background:#3a3b36;margin:1.5rem 0 1rem;overflow:hidden}
+.loader__bar i{display:block;height:100%;width:0;background:var(--red)}
+.loader__label{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:#c2c3ba}
 .cursor{
   position:fixed;top:0;left:0;z-index:9600;pointer-events:none;
   width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-  border:1.5px solid var(--neon);
+  border:1.5px solid var(--red);
   display:grid;place-items:center;
   transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),opacity .3s,background .3s;
   opacity:0;will-change:transform;
 }
 .cursor.is-on{opacity:1}
-.cursor.is-lg{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--neon-soft)}
-.cursor__dot{width:5px;height:5px;border-radius:50%;background:var(--neon);transition:opacity .3s,transform .3s}
+.cursor.is-lg{width:64px;height:64px;margin:-32px 0 0 -32px;background:#ff512930}
+.cursor__dot{width:5px;height:5px;border-radius:50%;background:var(--red);transition:opacity .3s,transform .3s}
 .cursor.is-lg .cursor__dot{opacity:0;transform:scale(0)}
 @media (hover:none),(pointer:coarse){.cursor{display:none}}
+.loader[hidden]{display:none}
+.loader,.progress{pointer-events:none}
+.loader__num{font-variant-numeric:tabular-nums}
+body.is-locked,body.menu-lock{overflow:hidden}
+body:not(.lost) main,.foot{position:relative;z-index:2}
+body:not(.lost) main{background:var(--paper)}
+.mast{transition:transform .45s var(--ease),background .45s,border-color .45s,backdrop-filter .45s;box-shadow:0 1px transparent}
+.mast.is-stuck{background:#f3f2ecba;backdrop-filter:blur(14px);box-shadow:0 1px #17181622}
+.mast.is-hidden:not(.open):not(:has(:focus-visible)){transform:translateY(-105%)}
+.mast .links a::after{transition:transform .35s var(--ease)}
+.mast .monogram{transition:transform .4s var(--ease),border-radius .4s var(--ease)}
+@media(min-width:821px){
+  .mast .links a::after{transform-origin:center}
+  .mast .links a:is(:hover,:focus-visible)::after{transform:scaleX(.44)}
+  .mast .links a{transition:color .3s,background .3s}
+  .mast .links a:is(:hover,:focus-visible){color:#a83d23;background:#17181608}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .mast .brand:hover .monogram{transform:rotate(-8deg);border-radius:50%}
+}
+.mast .links .nav-word{display:inline-block}
 
-/* ============================================================
-   欢迎页 —— 首屏之前的一整片主题色
-   ------------------------------------------------------------
-   固定铺满视口，主页（main）靠 margin-top 从下方滑上来盖住它。
-   不用 JS 做位移，纯靠滚动位置驱动 —— 这样即使脚本出问题，
-   页面依然能正常滚动阅读，只是少了那点动画。
-   ============================================================ */
-.welcome{
-  position:fixed;inset:0;z-index:1;
-  /* 底色从霓虹翻成墨黑 —— 这一步是被效果本身逼出来的，不是审美选择：
-     Aero Shards 的默认背景是 rgb(18,15,23)，碎片是【发光】的。
-     柠檬绿的碎片放在霓虹底上等于隐形（高亮色 d2ff00 和霓虹底是同一个色），
-     要有那个效果就必须有暗的地方衬它。
-     于是这一页和下面的首屏变成同一套暗底 + 霓虹，反而更连贯。 */
-  background:var(--ink);color:var(--paper);
-  display:flex;flex-direction:column;
-  padding:clamp(1.5rem,3.5vw,2.6rem) var(--pad);
-  overflow:hidden;
-  cursor:pointer;
-  /* 四周这几处小字的统一字号，调这一个值全都跟着变 */
-  --meta:clamp(.78rem,1.05vw,.92rem);
-  /* 视差变量，由 main.js 按滚动位置写入 */
-  --wy:0px;--wo:1;
+.menu-toggle i::before,.menu-toggle i::after{transition:transform .35s var(--ease)}
+.welcome__shards{display:none}
+.welcome__line{display:block;white-space:nowrap}
+.welcome__line>span,.welcome__ch,.welcome__line>.period{display:inline-block}
+.welcome__line>.period{font-style:normal}
+.welcome__ch{position:relative;transform-origin:50% 52%}
+.welcome__line>span{position:relative}
+.cover-copy{position:relative}
+.hero-stage{position:absolute;inset:0;isolation:isolate}
+.hero-glow,.portrait-halo,.contact-glow{position:absolute;pointer-events:none;z-index:-1;border-radius:50%}
+.hero-glow{inset:3% 8%;background:radial-gradient(ellipse,#ff976340,transparent 70%)}
+.portrait-halo{inset:11% 2% 5%;background:radial-gradient(closest-side,#ff713847,transparent)}
+.missing-portrait{position:absolute;inset:48% 5% auto;text-align:center;background:var(--paper);padding:1em}
+.hero .unavailable picture{visibility:hidden}
+.marquee{
+  position:relative;z-index:5;
+  border-block:1px solid #3a3b36;
+  background:#20211e;color:var(--paper);
+  overflow:hidden;padding:.9rem 0;
 }
-.welcome__grid{
-  position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);
-  pointer-events:none;
+.marquee__track{display:flex;width:max-content;animation:slide 34s linear infinite}
+.marquee__track span{
+  font-weight:800;
+  font-size:clamp(1rem,2.4vw,1.7rem);letter-spacing:.04em;
+  padding-right:2rem;white-space:nowrap;
 }
-/* 网格线跟着底色一起翻：原来是给亮底用的黑线，现在要浅色 */
-.welcome__grid i{border-right:1px solid rgba(244,244,242,.07)}
-.welcome__grid i:last-child{border-right:0}
-
-/* ---------- 欢迎页背景：风中的折叠箔片 ----------
-   照着 reactbits 的 Aero Shards 做的（碎片用站里的高亮色 --neon #d2ff00，
-   迎光面用同色系提亮一档的 #ccff7f）。tools/peek-aero.mjs 是当时把
-   它源码抓下来的脚本。
-
-   原版是 WebGPU 组件：vgpu 依赖、WGSL 着色器、三千多个实例，
-   外加泛光/颗粒/色散三档后处理。这个站是零依赖的静态站 ——
-   搬一整套 WebGPU 管线进来不现实，而且 WebGPU 至今没有广泛支持，
-   搬进来的结果是相当一部分访客只看到一片空白。
-   所以用 Canvas 2D 复刻它的【观感】，画法在 main.js 第 12 节。
-
-   画布这一层只管铺满和层级，箔片全在 JS 里画。
-   放在网格线【下面】（z-index:0），压在上面才不会把网格糊掉。 */
-.welcome__shards{
-  position:absolute;inset:0;z-index:0;
-  width:100%;height:100%;display:block;pointer-events:none;
-  /* 第一帧画出来之前不显示，避免开场先闪一下空画布 */
-  opacity:0;transition:opacity .8s var(--ease);
+.marquee__track b{color:var(--red);font-weight:400;padding:0 .4rem}
+@keyframes slide{to{transform:translateX(-12.5%)}}
+.contact{position:relative;isolation:isolate;overflow:hidden}
+.contact-glow{left:50%;top:60%;translate:-50% -50%;width:min(120vw,1100px);aspect-ratio:1.6;background:radial-gradient(ellipse,#ffe9b74a,transparent 65%);filter:blur(24px)}
+.ln,.ln__in{display:block}
+.caption{position:relative}
+.caption h3{padding-left:1.15em}
+.frame-index{position:absolute;top:.13em;left:0;font-family:var(--display);font-size:clamp(16px,1.55vw,36px);color:#983318}
+.skills li i{width:var(--lv);position:absolute;height:2px;bottom:-1px;left:0;background:var(--red);transform-origin:left}
+@media(min-width:1001px){
+  .about-heading{position:relative;align-self:stretch}
+  .about h2{position:sticky;top:16vh;align-self:start}
 }
-.welcome__shards.is-ready{opacity:1}
-
-.welcome__top{
-  position:relative;z-index:1;
-  display:flex;justify-content:space-between;align-items:center;gap:1rem;
-  font-size:var(--meta);letter-spacing:.2em;text-transform:uppercase;font-weight:700;
-  opacity:0;transition:opacity .9s var(--ease) .55s;
+@media(max-width:820px){
+  .mast.is-stuck{background:var(--paper);backdrop-filter:none}
+  /* Change only the compact menu's anchor jump. Keep every other scroll native. */
+  html:has(#nav.is-linking){scroll-behavior:auto}
+  html.motion [data-reveal].direct-entry{transition:none}
+  @media(prefers-reduced-motion:no-preference){
+    main>section[tabindex="-1"]:target:focus :is(.chapter,h2){animation:sectionArrive .18s var(--ease)}
+    @keyframes sectionArrive{from{translate:0 10px}to{translate:0 0}}
+  }
+  .enhanced .menu-toggle,.enhanced .links a{touch-action:manipulation}
+  /* Use our active text/arrow feedback. The browser's full-row highlight
+     can otherwise linger above the destination after the menu is gone. */
+  .enhanced .links a{-webkit-tap-highlight-color:transparent}
+  /* The panel remains anchored beneath the mast. Six lightweight rows
+     settle in order; reversing the toggle reverses the running transitions.
+     No animated full-height mask, layout tween, or queued timers. */
+  .enhanced .links,.enhanced.open .links{
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    height:calc(100vh - var(--head));height:calc(100dvh - var(--head));max-height:none;
+    padding-block:clamp(8px,4vh,40px) max(22px,env(safe-area-inset-bottom));
+    overscroll-behavior:contain;opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .16s ease-in-out,visibility 0s .16s;
+  }
+  .enhanced.open .links{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transition:opacity .2s var(--ease),visibility 0s;
+  }
+  /* Inert closes the tab order immediately. Shield the page from a second
+     tap through the departing sheet without blocking the toggle itself. */
+  .mast.enhanced::after{
+    content:"";position:absolute;inset:100% 0 auto;z-index:-1;
+    height:calc(100vh - var(--head));height:calc(100dvh - var(--head));
+    visibility:hidden;transition:visibility 0s .16s;
+  }
+  .mast.enhanced.open::after{visibility:visible;transition-delay:0s}
+  .enhanced .links a{
+    margin:0;flex:1 0 auto;min-height:clamp(56px,10vh,104px);gap:.7em;font-size:clamp(23px,5vh,44px);
+    opacity:0;transform:translateY(-12px);
+    transition:opacity .16s ease-in,transform .16s ease-in;
+  }
+  .enhanced .links a:nth-child(2){--row:1}
+  .enhanced .links a:nth-child(3){--row:2}
+  .enhanced .links a:nth-child(4){--row:3}
+  .enhanced .links a:nth-child(5){--row:4}
+  .enhanced .links a:nth-child(6){--row:5}
+  .enhanced.open .links a{
+    opacity:1;transform:none;
+    transition:opacity .2s ease-out,transform .27s var(--ease);
+    transition-delay:calc(var(--row,0) * 18ms);
+  }
+  /* Selecting a section exposes the page immediately. Keep the regular
+     reversible exit for the toggle and Escape, including the tap shield. */
+  .mast.enhanced.is-linking::after,
+  .mast.enhanced.is-linking .links,
+  .mast.enhanced.is-linking .links a{transition:none}
+  @media(max-height:480px){
+    .enhanced .links,.enhanced.open .links{padding-block:8px max(8px,env(safe-area-inset-bottom))}
+    .enhanced .links a{min-height:44px}
+  }
+  /* The compact menu has its own press transform. Do not multiply it by the desktop scale. */
+  .enhanced .links a .nav-word{scale:none;transform-origin:left;transition:color .3s,transform .5s var(--sp-pop,cubic-bezier(.2,1.5,.4,1))}
+  .enhanced .links a i{margin-left:auto;font-size:.68em;transition:transform .35s var(--ease),color .3s}
+  .enhanced .links a::after{display:block;height:2px;bottom:0;transition-duration:.5s;transform:scaleX(0)}
+  .enhanced .links a:is(:hover,:focus-visible,:active)::after{transform:scaleX(1)}
+  .enhanced .links a:is(:hover,:focus-visible) .nav-word{color:#ab310c;transform:translateX(.6rem)}
+  .enhanced .links a:active .nav-word{transform:translateX(.35rem) scale(.975);transition:color .3s,transform .12s cubic-bezier(.3,.7,.4,1)}
+  .enhanced .links a:is(:hover,:focus-visible,:active) i{color:var(--red);transform:translate(4px,-4px)}
 }
-body.is-ready .welcome__top{opacity:1}
-
-.welcome__body{
-  position:relative;z-index:1;flex:1;
-  display:flex;flex-direction:column;justify-content:center;
-  transform:translateY(var(--wy));
+@media(prefers-reduced-motion:no-preference){
+  html.motion .welcome{position:sticky;top:0;cursor:pointer;user-select:none}
+  body.past-welcome .welcome:not(:focus-within){visibility:hidden}
+  .welcome__ch .period{position:absolute;left:100%;top:0}
+  html.motion .welcome__shards{
+    position:absolute;inset:0;z-index:-2;
+    width:100%;height:100%;display:block;pointer-events:none;
+    mask-image:linear-gradient(108deg,#0002 20%,#0006 48%,#000 72%);
+    opacity:0;transition:opacity .8s var(--ease);
+  }
+  html.motion .welcome__shards.is-ready{opacity:.38}
+  @media(max-width:1023px) and (orientation:portrait){
+    html.motion .welcome__shards{mask-image:linear-gradient(165deg,#0001 28%,#000 68%)}
+  }
+  html.motion .cover-copy{transform:translateY(var(--wy,0))}
+  html.motion .cover-bar{opacity:0;transition:opacity .9s var(--ease) .55s}
+  html.motion .cover-foot{opacity:0;transition:opacity .9s var(--ease) .8s}
+  html.motion .welcome__line>span,html.motion .welcome__line>.period{
+    opacity:0;transform:translateY(.42em) scale(.965);transform-origin:left bottom;
+    transition:opacity 1s var(--ease),transform 1.15s cubic-bezier(.16,1,.3,1);
+  }
+  html.motion .welcome__line:nth-child(2)>*{transition-delay:.13s}
+  html.motion .is-ready :is(.cover-bar,.cover-foot,.welcome__line>span,.welcome__line>.period){opacity:1;transform:none}
+  html.motion body:not(.is-ready) :is(#enter,.exposure){opacity:0}
+  html.motion .is-ready #enter{animation:coverIn .9s var(--ease) .8s both}
+  .cover-foot .arrow,.hero-scroll svg{animation:sway 2s infinite}
+  .available i{position:relative}
+  .available i::before{position:absolute;content:"";inset:0;border-radius:inherit;background:var(--red);animation:pulse 2.2s ease-out infinite}
 }
-.welcome__label{
-  display:flex;align-items:center;gap:.6rem;
-  font-size:var(--meta);letter-spacing:.26em;text-transform:uppercase;font-weight:700;
-  margin-bottom:clamp(1rem,3vw,2rem);
-  opacity:0;transform:translateY(14px);
-  transition:opacity .8s var(--ease) .6s,transform .8s var(--ease) .6s;
-}
-.welcome__label .dot{width:8px;height:8px;border-radius:50%;background:var(--neon)}
-body.is-ready .welcome__label{opacity:1;transform:none}
-
-.welcome__title{
-  font-family:var(--f-cn);font-weight:900;
-  /* 字号系数从 12vw 提到 14.2vw：手机上是 46.8px → 55.4px（+18%），冲击力差别很明显。
-     上限 9.5rem 没动，所以宽屏仍然是原来的 152px，桌面版式完全不受影响。
-     这个系数是按【最宽的一行】反推的上限：
-     「我的个人网站」6 个字，字距 -.02em，实际宽度 ≈ 5.88 × 字号；
-     390px 手机上可用宽度 = 390 − 2×20(padding) = 350px → 字号上限 59.5px。
-     取 55.4px 留了余量；360px 窄机上算下来 51.1px 也仍然放得下。
-     test-welcome / test-scroll 里有断言盯着"这一行不许折行"。 */
-  font-size:clamp(2.5rem,14.2vw,9.5rem);
-  /* 行距收紧到 0.99：两行贴得更紧，整块更像一个"面"而不是两行字，
-     视觉重量集中，冲击感就出来了。
-     汉字字身大约占 0.88em，0.99 仍留了约 0.11em 的空隙，不会粘在一起。 */
-  line-height:.99;letter-spacing:-.02em;
-}
-/* 逐行上推揭示：整行一边上浮一边淡入。
-   ------------------------------------------------------------
-   这里【刻意不裁切】。
-   原来的做法是外层 overflow:hidden、内层从 115% 推上来（遮罩揭示），
-   中途必然只露出字的上半截 —— 汉字的横画集中在中间，
-   被水平切一刀后看着就是"半个字"，很廉价。
-   现在改成 translateY + opacity：字始终是完整的，
-   只是位置略低、透明一点，滚到位时正好归位。
-   位移量用 em，跟着字号走（0.42em ≈ 半个字身，够看出"推上来"又不打架）。 */
-.welcome__line{display:block}
-.welcome__line > span{
-  display:block;
-  /* 除了上浮，再叠一点轻微放大：落定时像"压下去再稳稳撑开"，
-     比单纯位移更有分量。位移和缩放都是 em/倍率，跟着字号走。 */
-  opacity:0;transform:translateY(.42em) scale(.965);
-  transform-origin:left bottom;
-  transition:opacity 1s var(--ease),transform 1.15s cubic-bezier(.16,1,.3,1);
-}
-body.is-ready .welcome__line > span{opacity:1;transform:none}
-body.is-ready .welcome__line:nth-child(2) > span{transition-delay:.13s}
-/* 镂空描边的做法：描边 + 一层同字填充盖住内半部分。
-   ------------------------------------------------------------
-   不能填 transparent（常规写法）：思源黑体是由重叠笔画拼合的，
-   每个笔画的轮廓都会画出来，字内部会出现一道道交叉线。
-   也不能用 paint-order:stroke fill —— 那个属性在移动端浏览器上
-   （尤其微信/QQ 这类内置浏览器）支持不稳，实测手机上完全没生效，
-   而且它会让填充盖掉描边的内半部分，桌面上描边凭空细了一半。
-
-   改用 ::after 叠一层同字的纯填充：paint-order 管不着它，
-   只要支持 -webkit-text-stroke 的浏览器表现就一致。
-   描边宽度要写成目标值的两倍 —— 内半部分会被填充盖住，
-   剩下外半部分才是最终看到的粗细。 */
-.welcome__line--outline > span{
-  position:relative;
-  color:transparent;
-  /* 描边宽度跟着字号走，而不是写死 px。
-     写死的话手机上 4px 配 47px 的字会显得笨重，桌面上 4px 配 152px 又偏精致 ——
-     同一个设计在两种尺寸下观感对不上。用 em 让它等比缩放，
-     再夹一个下限，免得小屏上细到断线。
-     数值是目标可见粗细的两倍：内半部分会被下面的填充盖住。
-     下限从 3px 提到 3.6px（可见 1.5 → 1.8px）：字号放大 18% 之后，
-     下面那行实心黑更重了，描边还是原来粗细就显得偏飘。
-     桌面上 0.028em = 4.26px，落在 [3.6, 4.4] 区间内，所以桌面完全不受影响。
-     注意颜色不能省 —— -webkit-text-stroke 是简写属性，只给宽度的话
-     颜色取 currentColor，而这里的 color 是 transparent，描边会整个消失。 */
-  -webkit-text-stroke:clamp(3.6px, 0.028em, 4.4px) var(--neon);
-}
-.welcome__line--outline > span::after{
-  content:attr(data-text);
-  position:absolute;left:0;top:0;
-  color:var(--ink);                     /* 填背景色，盖住内部交叉线和描边内半（底色翻了，这里也要跟着翻） */
-  -webkit-text-stroke:0;
-  pointer-events:none;
-}
-
-/* ---------- 欢迎页标题：逐字弹起（JS 拆字之后才生效）----------
-   main.js 会把每一行拆成单个字，每个字自己是一个 inline-block ——
-   行内元素不吃 transform，不拆就无从谈起"逐字"。
-   没跑 JS（或者关了动效）时不会拆，下面这些规则自然不生效，
-   标题仍是上面那套整行描边的做法，显示完全正常。 */
-.welcome__ch{
-  display:inline-block;
-  /* 缩放围绕字身中心：整字往四周长，是"弹"起来。
-     用 bottom 会变成往上抽，像在长高，不像弹。 */
-  transform-origin:50% 52%;
-}
-/* 整行那一层在拆字后要退位：
-   1) -webkit-text-stroke 是【可继承】属性，不关掉的话每个字会各自再描一次，
-      叠成双倍粗细；
-   2) 它的 ::after 还在按 attr(data-text) 整行盖一层填充，会和逐字的填充打架。 */
-.welcome__line--outline > span.is-split{color:inherit;-webkit-text-stroke:0}
-.welcome__line--outline > span.is-split::after{content:none}
-/* 描边和填充下沉到每个字上，做法与上面完全一致，只是作用域从"行"变成"字" */
-.welcome__line--outline .welcome__ch{
-  position:relative;color:transparent;
-  -webkit-text-stroke:clamp(3.6px,0.028em,4.4px) var(--neon);
-}
-.welcome__line--outline .welcome__ch::after{
-  content:attr(data-text);
-  position:absolute;left:0;top:0;
-  color:var(--ink);-webkit-text-stroke:0;pointer-events:none;
-}
-
-.welcome__foot{
-  position:relative;z-index:1;
-  display:flex;align-items:flex-end;justify-content:space-between;gap:1.2rem;
-  flex-wrap:wrap;
-  border-top:1px solid rgba(244,244,242,.18);
-  padding-top:1.1rem;
-  opacity:0;transition:opacity .9s var(--ease) .8s;
-}
-body.is-ready .welcome__foot{opacity:1}
-.welcome__roles{
-  font-size:var(--meta);letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.72;
-}
-.welcome__scroll{
-  display:inline-flex;align-items:center;gap:.6rem;
-  font-size:var(--meta);letter-spacing:.18em;text-transform:uppercase;font-weight:700;
-  transition-property:opacity,transform;
-  transition-duration:.3s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1);
-}
-/* 悬停时整体往下探一点：它就是"往下"的提示，动一下方向要跟它说的事一致 */
-.welcome__scroll:hover{
-  opacity:.6;
-  transform:translateY(5px);
-  transition-duration:.3s,.54s;
-  transition-timing-function:var(--ease),var(--sp-pop);
-}
-.welcome__scroll:active{
-  transform:translateY(1px) scale(.96);
-  transition-duration:.3s,.12s;
-  transition-timing-function:var(--ease),var(--sp-tap);
-}
-.welcome__scroll svg{width:13px;height:28px;animation:sway 2s infinite}
-
-/* 欢迎页期间先把导航和进度条收起来，保持开场干净 */
-body.at-welcome .nav{transform:translateY(-105%);opacity:0;pointer-events:none}
-body.at-welcome .progress{opacity:0}
-/* 被 main 完全盖住之后就摘掉开场页这一层（见 main.js 的说明）：
-   它是 fixed 全屏 + 视差，合成器一直保留着它纯属浪费。
-   阈值取得比"完全盖住"再往后一点（1.02 屏），避免临界处闪一下。 */
-body.past-welcome .welcome{visibility:hidden}
-
-/* 占位块把主页顶下去一整屏，于是主页从下方滑上来盖住欢迎页。
-   用独立的占位元素而不是给 main 加 margin-top ——
-   margin 会和 body 发生折叠，可能把整个页面推下去留出空隙。
-   比 main 和 footer 都必须抬到欢迎页之上（z-index:1）。 */
-.welcome-spacer{height:100vh;height:100svh}
-main{position:relative;z-index:2;background:var(--ink)}
-
-/* ============================================================
-   首屏
-   ============================================================ */
-.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate}
-
-/* 背景竖向网格线 */
-.hero__grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;z-index:0}
-.hero__grid i{border-right:1px solid rgba(255,255,255,.045)}
-.hero__grid i:last-child{border-right:0}
-
-/* 人物背后的霓虹光晕 */
-.hero__glow{
-  position:absolute;left:50%;top:46%;translate:-50% -50%;
-  width:min(78vw,880px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,rgba(210,255,0,.22) 0%,rgba(210,255,0,.07) 42%,transparent 68%);
-  filter:blur(18px);pointer-events:none;z-index:0;
-}
-
-.hero__stage{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;z-index:1}
-
-/* 顶部身份标签 */
-.hero__eyebrow{
-  position:absolute;top:clamp(5.25rem,10vh,7rem);top:clamp(5.25rem,10svh,7rem);left:50%;translate:-50% 0;
-  display:inline-flex;align-items:center;gap:.6rem;
-  font-size:clamp(.68rem,1.5vw,.8rem);letter-spacing:.3em;text-transform:uppercase;
-  color:#c9ccd0;white-space:nowrap;
-}
-/* 首屏身份标签上的小圆点。
-   原来用 @keyframes 动 box-shadow（0 → 12px 扩散）做脉冲 ——
-   box-shadow 不走合成器，浏览器只能每帧重绘，而且这是条 2.2 秒无限循环、
-   永远在跑。手机上正好落在用户反馈卡顿的那一屏。
-   改成"一个圆环自己放大淡出"，只用 transform + opacity，全程交给合成器。 */
-.hero__eyebrow .dot{position:relative;width:6px;height:6px;border-radius:50%;background:var(--neon)}
-.hero__eyebrow .dot::after{
-  content:'';position:absolute;inset:-2px;border-radius:50%;
-  border:1.5px solid var(--neon);
-  animation:pulse 2.2s ease-out infinite;
-}
+@keyframes coverIn{from{opacity:0}to{opacity:1}}
 @keyframes pulse{
   0%{transform:scale(.5);opacity:.7}
   70%{transform:scale(2.4);opacity:0}
   100%{transform:scale(2.4);opacity:0}
 }
-
-/* --- 超大字名 ---
-   注意：这里绝对不能给 .hero__title 设 z-index。
-   position:absolute + z-index 会创建层叠上下文，把两个词一起锁在
-   人物之下，"任恺昱 压在人物之前"的纵深就失效了（只剩轮廓从衣服边缘漏出来）。
-   不设 z-index 时，两个词各自作为定位后代参与 .hero__stage 的层叠上下文，
-   才能和 .hero__portrait 直接比较先后。 */
-.hero__title{position:absolute;inset:0;pointer-events:none}
-.hero__word{
-  position:absolute;left:50%;translate:-50% 0;white-space:nowrap;
-  font-family:var(--f-display);line-height:.82;letter-spacing:-.015em;
-}
-/* KERRY：在人物之后 */
-.hero__word--top{
-  top:var(--hero-name-top);
-  z-index:1;
-  font-size:clamp(4.5rem,20.5vw,17.5rem);
-  color:var(--paper);
-  text-shadow:0 0 90px rgba(0,0,0,.6);
-}
-/* 任恺昱：压在人物之前，叠在深色T恤上。
-   ------------------------------------------------------------
-   字号受【衣领】约束：人物图里衣领在 70.5% 处（tools/find-collar.mjs 量的），
-   所以胸口可用高度只有人物高度的 29.5%。
-
-   人物高度是 min(72svh, 740px)，于是胸口空间 = min(21.2svh, 218px)。
-   字号直接用这个式子推，并且和人物用同一套 svh ——
-   改用 vw 的话宽屏上名字会撑爆胸口；
-   只写 svh 也不行：人物高度一旦被 740px 封顶，视口再高胸口也不会变高，
-   字号却还在涨。这是实测（tools/check-name-collar.mjs）踩出来的。
-
-   44px = 顶部留白 16px + 底部留白 28px（略留余量给字形下沉）。 */
-.hero__word--bottom{
-  bottom:var(--hero-name-bottom);
-  z-index:3;
-  font-size:max(2rem, min(calc(21.2vh - 44px), 174px));
-  font-size:max(2rem, min(calc(21.2svh - 44px), 174px));
-  line-height:1;
-}
-/* 任恺昱：干净的镂空描边，压在人物之前、叠在深色 T 恤上。
-   ------------------------------------------------------------
-   做法和开场页那行一样：描边 + 一层同字填充盖住内半部分。
-   填 transparent（常规写法）的话，思源黑体是由重叠笔画拼合的，
-   每个笔画的轮廓都会画出来，字内部全是交叉线。
-
-   这里的难点是填充色 —— 底是照片不是纯色。好在加了衣领约束之后，
-   名字已经【完全落在 T 恤上】（tools/check-name-collar.mjs 守着这条），
-   而那块布料实测标准差只有 3~5（tools/sample-shirt.mjs），够均匀，
-   所以直接用取到的平均色填充，边界看不出来。
-
-   描边宽度写的是目标值的两倍：内半部分会被填充盖住。 */
-.hero__cn{
-  --shirt:rgb(42,46,49);        /* T 恤实测平均色，换照片要重新量 */
-  font-family:var(--f-cn);font-weight:900;letter-spacing:.02em;
-  color:transparent;
-  -webkit-text-stroke:4px var(--neon);
-  display:inline-block;
-  position:relative;
-}
-.hero__cn::after{
-  content:attr(data-text);
-  position:absolute;left:0;top:0;
-  color:var(--shirt);
-  -webkit-text-stroke:0;
-  pointer-events:none;
-}
-@supports not ((-webkit-text-stroke:1px #000)){
-  .hero__cn{color:var(--neon)}
-  .hero__cn::after{display:none}
-}
-
-/* --- 人物 ---
-   这里刻意不叠加 mask-image / filter / mix-blend-mode：
-   这三者同时作用在一个元素上时，个别浏览器或显卡驱动组合会把整块渲染成空白，
-   而症状恰好就是"照片完全显示不出来"。
-   底部"溶进黑底"的淡出已经烤进图片 alpha 通道（见 tools/cutout.mjs）。
-
-   用 aspect-ratio 把容器尺寸钉死：WebGL 就绪后静态图会被隐藏、换成 canvas，
-   容器不能依赖图片来撑开，否则宽度会塌成 0。 */
-.hero__portrait{
-  position:absolute;left:50%;bottom:var(--hero-portrait-bottom);translate:-50% 0;
-  height:var(--hero-portrait-h);aspect-ratio:1115 / 1400;width:auto;z-index:2;
-}
-/* 注意这里的 z-index 不能省。
-   .hero__halo 是「定位元素 + z-index:0」，而静态定位的 <picture> 属于更低层的
-   绘制层 —— 不给 picture 提升层级的话，那层半透明霓虹绿会直接糊在脸上，
-   变成"光打在脸上"而不是"光在人物身后"。 */
-.hero__portrait picture{
-  display:block;width:100%;height:100%;
-  position:relative;z-index:1;
-}
-.hero__portrait .hero__img{display:block;width:100%;height:100%;object-fit:contain}
-
-/* 人物背后的霓虹光晕。必须在 picture 之下（见上面的层级说明）。 */
-.hero__halo{
-  position:absolute;left:50%;top:34%;translate:-50% -50%;
-  width:82%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,rgba(210,255,0,.3),transparent 62%);
-  filter:blur(30px);z-index:0;
-}
-
-/* --- 首屏底部信息 --- */
-.hero__foot{
-  position:absolute;left:0;right:0;bottom:clamp(1.5rem,4.5vh,3rem);bottom:clamp(1.5rem,4.5svh,3rem);
-  display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;
-  padding:0 var(--pad);z-index:4;
-}
-.hero__tagline{font-family:var(--f-cn);font-size:clamp(1rem,2vw,1.35rem);font-weight:600;letter-spacing:.01em}
-.hero__tagline em{color:var(--neon);position:relative}
-.hero__tagline em::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--neon);opacity:.5}
-.hero__meta{display:flex;align-items:center;gap:1.5rem}
-.hero__badge{
-  display:inline-flex;align-items:center;gap:.5rem;
-  padding:.42rem .9rem;border:1px solid var(--ink-3);border-radius:100px;
-  font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#b9bcc0;
-}
-.hero__badge i{width:6px;height:6px;border-radius:50%;background:var(--neon);animation:blink 1.8s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-.hero__scroll{
-  display:inline-flex;align-items:center;gap:.6rem;
-  font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);
-  /* 这里【不能用 transform 做悬停位移】，必须用 translate：
-     它是 .hero__meta > :nth-child(2)，被
-       body.is-hero .hero__meta > *:nth-child(2){animation:fadeUp ... forwards}
-     挂着，而 fadeUp 的终态是 transform:none。
-     带 forwards 的动画在层叠里【压过普通声明】，所以
-     .hero__scroll:hover{transform:translateY(5px)} 会被永久无视 ——
-     不报错、不生效，看起来就像"忘了写"。
-     translate / scale 是独立属性，动画碰不到它们，两边互不干扰。
-
-     （这不是推理出来的：测试里这条一直是"位移 0.00px"，
-     加了命中测试确认鼠标没落错地方，才定位到是动画把声明吃掉了。） */
-  transition-property:color,translate,scale;
-  transition-duration:.3s,.3s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1),cubic-bezier(.34,1.3,.64,1);
-}
-.hero__scroll:hover{
-  color:var(--neon);
-  translate:0 5px;
-  transition-duration:.3s,.54s,.54s;
-  transition-timing-function:var(--ease),var(--sp-pop),var(--sp-pop);
-}
-.hero__scroll:active{
-  translate:0 1px;
-  scale:.96;
-  transition-duration:.3s,.12s,.12s;
-  transition-timing-function:var(--ease),var(--sp-tap),var(--sp-tap);
-}
-.hero__scroll svg{width:11px;height:24px;animation:sway 2s infinite}
-@keyframes sway{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(5px);opacity:1}}
-
-/* ============================================================
-   跑马灯
-   ============================================================ */
-/* 跑马灯：8 遍同一句，走 -12.5%（正好一遍），首尾相接无限循环。
-   ------------------------------------------------------------
-   无缝的两个条件（原来只满足了一半）：
-     a. 位移 = 一遍的宽度：8 遍走 -12.5% 恰好是一遍，图案能对上；
-     b. 任何时刻盖满视口：(8-1) × 一遍宽 ≈ 7000px ≥ 视口宽。
-   原先是 2 遍走 -50%，a 满足但 b 不满足 —— 1440px 屏上循环后半程
-   右侧露白 421px，2560px 屏上几乎全程露白，看着就是"断了一下又接上"。
-   位移距离没变（仍是一遍宽），所以速度手感和原来一致。
-
-   另外这里【不做悬停暂停】：鼠标停在原地、页面往下滚时，跑马灯会从
-   光标底下滑过去，于是滚一下停一下、再滚再停 —— 在电脑上看着就是抖动。
-   这段文字是装饰性的（父层 aria-hidden），不需要停下来读。 */
-.marquee{
-  position:relative;z-index:5;
-  border-block:1px solid var(--ink-3);
-  background:var(--ink-2);
-  overflow:hidden;padding:.9rem 0;
-}
-.marquee__track{display:flex;width:max-content;animation:slide 34s linear infinite}
-.marquee__track span{
-  font-family:var(--f-cn);font-weight:800;
-  font-size:clamp(1rem,2.4vw,1.7rem);letter-spacing:.04em;
-  padding-right:2rem;white-space:nowrap;
-}
-.marquee__track b{color:var(--neon);font-weight:400;padding:0 .4rem}
-@keyframes slide{to{transform:translateX(-12.5%)}}
-
-/* ============================================================
-   通用板块
-   ============================================================ */
-section{position:relative;scroll-margin-top:84px}
-.sec__label{
-  display:flex;align-items:center;gap:.7rem;
-  font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);
-  margin-bottom:1.6rem;
-}
-.sec__label i{font-family:var(--f-display);color:var(--neon);font-style:normal;letter-spacing:.05em}
-.sec__title{
-  font-family:var(--f-cn);font-weight:800;line-height:1.18;
-  /* 下限从 1.75rem 提到 2.25rem：手机上 28px → 36px（+29%）。
-     4.6vw 那一档和上限 3.4rem 都没动，所以【只有窄屏变大】——
-     4.6vw 要到 782px 才追上 36px，782px 以上完全不受影响，桌面仍是 54.4px。
-     上限是按最长的两行反推的：「一束光等到刚好。」和「手上的工具箱。」都是 8 个字，
-     手机可用宽 350px → 字号上限约 44px；取 36px 实测占可用宽 82%，留了余量。
-     test-scroll 的多宽度折行检查盯着这条。 */
-  font-size:clamp(2.25rem,4.6vw,3.4rem);letter-spacing:-.01em;margin-bottom:3rem;
-  /* 中文标题只能在标点处断行，不许在词中间断。
-     默认行为会把「赛道、取景框，和一副耳机。」断成
-     「…和一副耳 / 机。」—— 「耳机」被劈成两半，很难看。
-     keep-all 之后断点只留在「、」「，」处，断出来是
-     「赛道、取景框，/ 和一副耳机。」
-     ⚠ overflow-wrap:break-word 是安全阀，不能省：
-     万一某行整行都没有标点又超宽，keep-all 会让它溢出，
-     而 .ln 是 overflow:hidden —— 溢出的字会被直接裁掉看不见。
-     有了 break-word，这种情况会退化成硬断，宁可断得难看也不能丢字。 */
-  word-break:keep-all;
-  overflow-wrap:break-word;
-}
-.sec__title em{color:var(--neon)}
-
-/* ---------- 数据档案 ---------- */
-.stats{padding:clamp(4rem,11vw,8rem) 0;border-bottom:1px solid var(--ink-3)}
-.stats__row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ink-3);border:1px solid var(--ink-3)}
-.stat{background:var(--ink);padding:clamp(1.5rem,3.5vw,2.6rem) clamp(1rem,2.5vw,2rem);transition:background .4s}
-.stat:hover{background:var(--ink-2)}
-.stat__num{
-  font-family:var(--f-display);line-height:.9;
-  font-size:clamp(2.6rem,7vw,5rem);color:var(--paper);
-  display:flex;align-items:flex-end;gap:.15rem;
-  /* 四格用了四种字号（数字 80px / 字母 62px / 符号 66px / 汉字 60px），
-     高度不同 → 下面的标签起始位置就参差不齐（实测差 23px）。
-     给它一个统一的最小高度，标签这一行就对齐了。
-     对齐用 flex-end（盒子底边）：数字和字母两格实测墨迹底正好落在同一条线上，
-     剩下的汉字、符号再各自做一点光学修正（见下面两条）。
-     试过 align-items:baseline，反而更乱：浏览器按各字体的 ascent/descent 分配
-     空间后，四格墨迹底差了 17.5px，还让字形溢出盒子上沿。
-     现在四套字体都是自托管的，度量固定，所以光学修正量是确定值，不是碰运气。 */
-  min-height:clamp(2.5rem,6.8vw,4.9rem);
-}
-.stat__num small{font-size:.32em;color:var(--neon);line-height:1}
-/* ISTJ 这类字母，和 ♑ 这类符号：Anton 里没有对应字形，会回退到系统字体，
-   字号得单独压一点，否则视觉重量和数字对不上 */
-.stat__num--word{font-size:clamp(2.1rem,5.4vw,3.9rem);letter-spacing:.02em}
-/* 汉字比拉丁字母宽一倍，4 个汉字（江苏无锡）会撑破格子，得单独定量。
-   上限按最窄桌面（821px，格子内容宽约 147px）反推：4 字需 ≤36.8px。
-   4.2vw 在 1440 下约 60px，和 ISTJ 的 62px 基本齐平，视觉重量才一致。 */
-.stat__num--cn{
-  font-size:clamp(1.6rem,4.2vw,3.9rem);
-  letter-spacing:.01em;
-  font-weight:900;        /* 汉字要走 Noto Sans SC 的 900，才有分量 */
-  /* 思源黑体的 descent 比 Anton 大，盒子底边对齐后汉字墨迹还低 5.5px。
-     往上提 0.091em（在 60.5px 下正好 5.5px）就落在同一条基线上。
-     用 em 而不是 px：字号随视口变，修正量要跟着一起缩。 */
-  transform:translateY(-.091em);
-}
-.stat__num--sym{
-  /* 自托管字体排在最前，保证各设备拿到同一个单色字形 */
-  font-family:'Zodiac Symbols','Segoe UI Symbol','Apple Symbols','Noto Sans Symbols',var(--f-body);
-  font-weight:400;
-  /* 星座符号的字身留白比数字小得多：同样 80px，数字墨迹高 55~58px，
-     这颗符号却有 68.5px，摆在旁边明显偏大。
-     按墨迹高实测反推 ×0.83（68.5 → 57px），视觉重量才和邻居一致。
-     用 calc 挂在基准字号上，改基准时符号自动跟着走。 */
-  font-size:calc(clamp(2.6rem,7vw,5rem) * .83);
-  /* 符号字身的 descent 更大，盒子底边对齐后墨迹还低 13.4px（66.4px 下）。
-     同样按 em 提上去，和汉字的修正逻辑一致。 */
-  transform:translateY(-.202em);
-}
-.stat:hover .stat__num{color:var(--neon)}
-.stat__num{transition:color .4s}
-.stat__key{margin-top:.9rem;font-size:.9rem;font-weight:600;display:flex;flex-direction:column;line-height:1.4}
-.stat__key em{font-size:.62rem;letter-spacing:.2em;color:var(--mute-2);font-weight:500;text-transform:uppercase}
-
-/* ---------- 关于 ---------- */
-.about{padding:clamp(5rem,13vw,10rem) 0;border-bottom:1px solid var(--ink-3)}
-.about__wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(2.5rem,6vw,6rem)}
-.about__right p{margin-bottom:1.3rem;color:#c6c9cd;max-width:56ch}
-.about__right p:first-child{color:var(--paper);font-size:1.08em}
-.about__en{font-size:.9rem;color:var(--mute)!important;border-left:2px solid var(--ink-3);padding-left:1.1rem;font-style:italic}
-.about__facts{margin-top:2rem;border-top:1px solid var(--ink-3)}
-.about__facts li{display:flex;gap:1.2rem;padding:.85rem 0;border-bottom:1px solid var(--ink-3);font-size:.9rem;color:#c6c9cd}
-.about__facts b{flex:none;width:3.2rem;color:var(--neon);font-weight:600}
-
-/* ---------- 热爱 ---------- */
-.passions{padding:clamp(5rem,13vw,10rem) 0;border-bottom:1px solid var(--ink-3)}
-/* 一行一个爱好，上下排开；行内左右两栏（文字 / 图片） */
-.passions__grid{display:grid;grid-template-columns:1fr;gap:clamp(3rem,7vw,6.5rem)}
-.passion{
-  position:relative;border-top:1px solid var(--ink-3);padding-top:2.2rem;
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  gap:clamp(2rem,5vw,4.5rem);align-items:center;
-  /* 方向开关：奇数行 1（文字在左、图片在右），偶数行 -1（反过来）。
-     左右交错只靠这一个变量，DOM 顺序始终是"文字在前、图片在后"。 */
-  --dir:1;
-}
-.passion:nth-child(even){--dir:-1}
-/* 悬停时顶部细线从左侧长出来，和技能条的动效语言保持一致 */
-.passion::after{
-  content:'';position:absolute;top:-1px;left:0;height:1px;width:0;
-  background:var(--neon);transition:width .7s var(--ease);
-}
-.passion:hover::after{width:100%}
-/* 偶数行把图片挪到左栏 */
-.passion:nth-child(even) .passion__figure{order:-1}
-.passion__body{min-width:0}
-.passion__idx{font-family:var(--f-display);font-size:.88rem;color:var(--mute-2);letter-spacing:.1em}
-.passion__title{
-  font-family:var(--f-cn);font-weight:800;
-  font-size:clamp(1.7rem,3.4vw,2.75rem);
-  margin:.75rem 0 .3rem;transition:color .35s;
-}
-.passion:hover .passion__title{color:var(--neon)}
-.passion__en{
-  font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--neon);font-weight:600;margin-bottom:1.1rem;
-}
-/* 正文 1rem → 1.09rem：配合图片限宽 520，两侧重量才对得上。
-   行高从 2 收到 1.95 —— 字号变大后再用 2 会显得松。 */
-.passion__text{font-size:1.09rem;color:var(--mute);line-height:1.95;text-wrap:pretty;max-width:44ch}
-
-/* --- 照片 ---
-   三张统一 1:1：摄影的相机在竖图里几乎满高，裁成横向比例会切到机身；
-   赛车是竖图，1:1 正好装下整条速度线；音乐本身就是方的。
-   1:1 是唯一同时满足三张原图的比例。
-
-   限宽 520px：不加的话图片会跟着栅格一路长到 644×644，
-   而文字块只有 644×239 —— 面积比 2.7 倍，看着就是"一边太大一边太小"。
-   同时把它推向所在栏的【外侧】：文字贴内、图片贴外，
-   中间自然让出一条呼吸带，两侧重量就匀了。 */
-.passion__figure{
-  position:relative;overflow:hidden;
-  aspect-ratio:1;
-  width:100%;max-width:520px;
-  margin:0;background:var(--ink-2);
-  /* 左右滑入的位移改挂 translate，悬停放大改挂 scale —— 两个独立属性各走各的。
-     以前是"悬停时把位移表达式整个重抄一遍、末尾再拼个 scale(1.02)"，
-     抄漏一个 var(--dir) 位置就会突跳；现在滚动动效和悬停物理上不可能打架。
-     照片最大 520px 见方，用 --sp-soft：过冲只有 8.4%，弹一下就收住。 */
-  transition-property:translate,scale;
-  transition-duration:.7s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1);
-}
-.passion:nth-child(odd) .passion__figure{justify-self:end}
-.passion:nth-child(even) .passion__figure{justify-self:start}
-.passion__figure img{
-  display:block;width:100%;height:100%;object-fit:cover;
-  /* 进入时略微放大并下沉，滚到位正好归位 —— "落定"的手感。
-     位移 2% 小于放大出来的 3.5% 溢出量，所以永远不会露出画框边缘。 */
-  transform:translate3d(0,calc((1 - var(--p,0)) * 2%),0)
-            scale(calc(1 + (1 - var(--p,0)) * .07));
-}
-/* 图片底部压一条霓虹细线，滚到位才铺满，和技能条、卡片箭头同一套语言 */
-.passion__figure::after{
-  content:'';position:absolute;left:0;bottom:0;height:2px;
-  width:100%;background:var(--neon);
-  transform:scaleX(var(--p,0));transform-origin:left;
-}
-/* 左右两半【相向靠拢】：文字从自己那一侧滑进来，图片从另一侧滑进来。
-   位移挂在子元素上、方向由 --dir 决定，所以奇偶行自动镜像。
-   （整体上浮淡入仍由 .passion 上的 data-scrub="rise" 负责。） */
-html.js .passion__body{
-  transform:translate3d(calc((1 - var(--p,0)) * -28px * var(--dir)),0,0);
-}
-html.js .passion__figure{
-  translate:calc((1 - var(--p,0)) * 28px * var(--dir)) 0;
-}
-/* 文字这一侧再拆成四层，各自用不同的位移量收敛：
-   序号走得最远、正文最近，滚到位时四层同时归位 ——
-   一个 --p 就做出"依次落定"的层次感，不用再加动画时间轴，也就没有额外开销。
-   幅度刻意压得小（30/22/14/8px），是"层次"不是"乱飞"。 */
-html.js .passion__idx{transform:translate3d(0,calc((1 - var(--p,0)) * 30px),0)}
-html.js .passion__title{transform:translate3d(0,calc((1 - var(--p,0)) * 22px),0)}
-html.js .passion__en{transform:translate3d(0,calc((1 - var(--p,0)) * 14px),0)}
-html.js .passion__text{transform:translate3d(0,calc((1 - var(--p,0)) * 8px),0)}
-@media (hover:hover){
-  /* 位移和缩放分家之后，这里只需要给一个目标值，
-     不用再把滚动位移的表达式整个重抄一遍。 */
-  .passion:hover .passion__figure{
-    scale:1.02;
-    transition-duration:.7s,.42s;
-    transition-timing-function:var(--ease),var(--sp-soft);
-  }
-}
-
-/* ---------- 项目 ---------- */
-.work{padding:clamp(5rem,13vw,10rem) 0;border-bottom:1px solid var(--ink-3)}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--ink-3);border:1px solid var(--ink-3)}
-.card{
-  position:relative;background:var(--ink);padding:clamp(1.6rem,3.5vw,2.8rem);
-  display:flex;flex-direction:column;min-height:clamp(230px,26vw,300px);
-  /* 卡片带 data-scrub="rise"，transform 归滚动动效所有（--p 驱动），
-     Q弹只能挂 scale：两个独立属性叠加，不会互相覆盖。
-
-     而且这里【刻意不做位移】：四张卡是 1px 细线拼出来的网格，
-     卡片一平移，它原来占的那条边就会露出网格底色，看着像布局坏了。
-     居中缩放只会把细线盖住，不会露底，所以位移一律不做。 */
-  transition-property:background,scale;
-  transition-duration:.45s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1);
-  overflow:hidden;
-}
-.card::before{
-  content:'';position:absolute;inset:auto 0 0 0;height:2px;background:var(--neon);
-  transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease);
-}
-.card:hover{
-  background:var(--ink-2);
-  scale:1.012;
-  transition-duration:.45s,.54s;
-  transition-timing-function:var(--ease),var(--sp-soft);
-}
-.card:active{
-  scale:.99;
-  transition-duration:.45s,.12s;
-  transition-timing-function:var(--ease),var(--sp-tap);
-}
-.card:hover::before{transform:scaleX(1)}
-.card__idx{font-family:var(--f-display);font-size:.8rem;color:var(--mute-2);letter-spacing:.1em}
-.card__title{
-  font-family:var(--f-cn);font-weight:800;font-size:clamp(1.25rem,2.4vw,1.7rem);
-  margin:.9rem 0 .7rem;transition:color .35s;
-}
-.card:hover .card__title{color:var(--neon)}
-/* balance 而不是 pretty：卡片描述常常正好卡在换行边缘，
-   pretty 只避免孤字，balance 会把两行拉齐 ——
-   否则中文会出现「…重新分 / 配光。」这种把词劈开的断法。 */
-.card__desc{font-size:.9rem;color:var(--mute);max-width:46ch;margin-bottom:auto;text-wrap:balance}
-.card__tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.5rem}
-.card__tags li{
-  font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
-  padding:.3rem .7rem;border:1px solid var(--ink-3);border-radius:100px;color:#a9acb1;
-  transition:border-color .35s,color .35s;
-}
-.card:hover .card__tags li{border-color:rgba(210,255,0,.4);color:var(--neon)}
-.card__arrow{
-  position:absolute;top:clamp(1.6rem,3.5vw,2.8rem);right:clamp(1.6rem,3.5vw,2.8rem);
-  font-size:1.3rem;color:var(--mute-2);
-  transition-property:transform,color;
-  transition-duration:.3s,.35s;
-  transition-timing-function:cubic-bezier(.34,1.3,.64,1),var(--ease);
-}
-.card:hover .card__arrow{
-  transform:translate(5px,-5px);color:var(--neon);
-  transition-duration:.54s,.35s;
-  transition-timing-function:var(--sp-pop),var(--ease);
-}
-.card:active .card__arrow{
-  transform:translate(2px,-2px) scale(.9);color:var(--neon);
-  transition-duration:.12s,.35s;
-  transition-timing-function:var(--sp-tap),var(--ease);
-}
-
-/* ---------- 技能 ---------- */
-.skills{padding:clamp(5rem,13vw,10rem) 0;border-bottom:1px solid var(--ink-3)}
-.skills__list{border-top:1px solid var(--ink-3)}
-.skills__list li{
-  position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);
-  align-items:center;gap:1.5rem;
-  padding:clamp(1rem,2.4vw,1.5rem) 0;border-bottom:1px solid var(--ink-3);
-}
-/* 右移挂在两个格子的内容上，不挂 li 本身，也不再动 padding-left。两个原因：
-   1) li 里那根进度条是 position:absolute;left:0 的"水平尺"。
-      让 li 整体位移，尺子会跟着跑，读出来的百分比就不对了。
-   2) padding 是布局属性，每帧重排；transform 只走合成器。 */
-.skills__list b{
-  font-family:var(--f-cn);font-weight:700;font-size:clamp(1rem,2.1vw,1.35rem);
-  transition-property:color,transform;
-  transition-duration:.35s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1);
-}
-.skills__list span{
-  font-size:.84rem;color:var(--mute);
-  transition-property:transform;
-  transition-duration:.3s;
-  transition-timing-function:cubic-bezier(.34,1.3,.64,1);
-}
-.skills__list li:hover b,
-.skills__list li:hover span{
-  transform:translateX(.8rem);
-  transition-duration:.35s,.54s;
-  transition-timing-function:var(--ease),var(--sp-pop);
-}
-.skills__list li:hover span{
-  transition-duration:.54s;
-  transition-timing-function:var(--sp-pop);
-}
-.skills__list li:hover b{color:var(--neon)}
-.skills__list i{
-  position:absolute;left:0;bottom:-1px;height:1px;width:var(--lv);
-  background:var(--neon);transform-origin:left;
-}
-/* 进度条【刻意不做】滚动驱动，只在进入视口时一次性铺到 --lv。
-   试过接进 scrub（scaleX 跟着 --p 走），看着很"苹果"，
-   但它会篡改数据：停在半路时 Python 显示 39%，而 --lv 是 78%。
-   进度条是有含义的数值，不是装饰 —— 数值不能由滚动位置决定。
-   收起状态挂在 html.js 下：无脚本时没有动画，但条子必须是满的。 */
-html.js .skills__list i{transform:scaleX(0);transition:transform 1s var(--ease)}
-html.js .skills__list li.is-in i{transform:scaleX(1)}
-
-/* ---------- 联系 ---------- */
-.contact{position:relative;padding:clamp(5rem,15vw,11rem) 0;overflow:hidden;text-align:center}
-.contact__glow{
-  position:absolute;left:50%;top:60%;translate:-50% -50%;
-  width:min(120vw,1100px);aspect-ratio:1.6;border-radius:50%;
-  background:radial-gradient(ellipse,rgba(210,255,0,.16),transparent 65%);
-  filter:blur(24px);pointer-events:none;
-}
-.contact .wrap{position:relative;z-index:1}
-.contact .sec__label{justify-content:center}
-.contact__big{
-  font-family:var(--f-cn);font-weight:800;line-height:1.1;letter-spacing:-.02em;
-  /* 联系区是全站最后一句、也是唯一的行动号召，字号刻意比 .sec__title 大一档，
-     让人滚到底时"砸"一下。上限从 5rem 提到 7rem（1440 下 112px）。
-     放大的安全边界：最长那行「往下看，有邮箱。」8 个字，
-     8 × 112 = 896px < 内容宽 1325px；390 手机下 8 × 37 = 296px < 可用 350px。
-     tools/test-scroll.mjs 的多宽度折行检查会盯着这条，改文案必须重跑。 */
-  font-size:clamp(2.2rem,9.5vw,7rem);margin-bottom:2.8rem;
-  /* 同 .sec__title：中文只在标点处断行 */
-  word-break:keep-all;
-  overflow-wrap:break-word;
-}
-.contact__big em{color:var(--neon)}
-.contact__row{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
-.contact__note{margin-top:2rem;font-size:.85rem;color:var(--mute)}
-
-/* ---------- 页脚 ---------- */
-/* 也必须抬到欢迎页之上（z-index:1），否则滚到底部时会被它盖住 */
-.foot{position:relative;z-index:2;background:var(--ink);border-top:1px solid var(--ink-3);padding:1.6rem 0}
-.foot__wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:var(--mute)}
-/* 页脚是 flex，子项本身就会被块化，transform 直接可用 */
-.foot__wrap a{
-  transition-property:color,transform;
-  transition-duration:.3s,.3s;
-  transition-timing-function:var(--ease),cubic-bezier(.34,1.3,.64,1);
-}
-.foot__wrap a:hover{
-  color:var(--neon);
-  transform:translateY(-3px);
-  transition-duration:.3s,.54s;
-  transition-timing-function:var(--ease),var(--sp-pop);
-}
-.foot__wrap a:active{
-  transform:translateY(0) scale(.94);
-  transition-duration:.3s,.12s;
-  transition-timing-function:var(--ease),var(--sp-tap);
-}
-.foot__mid{color:var(--mute-2)}
-
-/* ============================================================
-   入场动效
-   ============================================================ */
-[data-reveal]{transition:opacity .85s var(--ease),transform .85s var(--ease)}
-html.js [data-reveal]{opacity:0;transform:translateY(26px)}
-html.js [data-reveal].is-in{opacity:1;transform:none}
-
-/* 首屏元素逐个入场
-   注意两件事：
-   1. 只把「字」本身设为透明，不要连 .hero__title 父层一起设，
-      否则文字会在一个隐形的父容器里做动画，永远看不见。
-   2. 触发条件是 body.is-hero 而不是 is-ready —— 首屏一开始被欢迎页盖着，
-      用 is-ready 的话动画会在背后白白播完，滑上来时已经静止了。 */
-/* 注意这里【只把 --bottom 那个词设为透明】：
-   KERRY 现在是逐个字母入场的，父层不能一起透明 ——
-   父层 opacity:0 的话，子字母动画到 1 也还是看不见（父层透明度会乘上去）。 */
-html.js .hero__eyebrow,
-html.js .hero__word--bottom,
-html.js .hero__portrait{opacity:0}
-html.js .hero__foot{opacity:1}          /* 底部改成三件套各自入场，见下 */
-html.js .hero__tagline,
-html.js .hero__meta > *{opacity:0}
-
-body.is-hero .hero__eyebrow{opacity:0;animation:fadeUp .9s var(--ease) .1s forwards}
-
-/* KERRY：逐字上浮，一个字比一个字晚 70ms。
-   字母是 inline-block 的 span，所以 transform 对它们有效。
-   父层 .hero__word--top 自己【不再播动画】—— 它的 transform 要留给
-   首屏退场（--hero-p 那套），父子各用各的，互不打架。 */
-.hero__word--top > span{display:inline-block;opacity:0;transform:translate3d(0,.42em,0)}
-body.is-hero .hero__word--top > span{
-  animation:letterUp .95s cubic-bezier(.16,1,.3,1) forwards;
-  animation-delay:calc(.22s + var(--i, 0) * .07s);
-}
-/* 任恺昱：比 KERRY 稍晚落定；缓动换成 expo-out，收尾更稳 */
-body.is-hero .hero__word--bottom{opacity:0;animation:nameIn 1.15s cubic-bezier(.16,1,.3,1) .5s forwards}
-/* 人物：同样 expo-out —— 前段快、后段极慢，看起来像"压下去再稳稳停住" */
-body.is-hero .hero__portrait{opacity:0;animation:portraitIn 1.45s cubic-bezier(.16,1,.3,1) .34s forwards}
-/* 底部三件套依次上浮：标语 → 开放合作 → 向下滚动 */
-body.is-hero .hero__tagline{animation:fadeUp .85s var(--ease) .62s forwards}
-body.is-hero .hero__meta > *:nth-child(1){animation:fadeUp .85s var(--ease) .76s forwards}
-body.is-hero .hero__meta > *:nth-child(2){animation:fadeUp .85s var(--ease) .9s forwards}
-/* 光晕缓慢呼吸。只有一层，且只动 transform + opacity，合成器就能跑完；
-   手机上它的 blur 已经去掉，是一张纯 radial-gradient，非常便宜。 */
-.hero__halo{animation:breathe 7.5s ease-in-out infinite}
+@keyframes sway{0%,100%{translate:0 0;opacity:.5}50%{translate:0 5px;opacity:1}}
 @keyframes breathe{
   0%,100%{transform:scale(1);opacity:.82}
   50%{transform:scale(1.07);opacity:1}
@@ -1244,252 +784,192 @@ body.is-hero .hero__meta > *:nth-child(2){animation:fadeUp .85s var(--ease) .9s 
 @keyframes nameIn{from{opacity:0;transform:translateY(34px) scale(.975)}to{opacity:1;transform:none}}
 @keyframes portraitIn{from{opacity:0;transform:translateY(46px) scale(.94)}to{opacity:1;transform:none}}
 
-/* ============================================================
-   滚动驱动动效（scrub）
-   ------------------------------------------------------------
-   和上面 [data-reveal] 的分工：
-     [data-reveal] = 进视口 → 播一次，是个开关；
-     scrub         = 动画进度 = 滚动进度，由 main.js 把 0~1 写进 --p。
-   苹果官网那种"被滚动驱动"的手感来自后者：可以往回擦、可以停在中间。
 
-   三条纪律：
-   1. 只碰 transform / opacity / filter —— 不触发重排，滚动才不掉帧；
-   2. 初始隐藏状态一律挂在 html.js 下，脚本没跑就完全不隐藏（渐进增强）；
-   3. 脚本一旦抛错，main.js 会给 <html> 加 .scrub-off（见文件末尾），
-      所有动效立即让位给静态内容 —— 动画可以坏，内容不可以看不见。
-   ============================================================ */
-
-/* 预设 1：浮起淡入。卡片、段落这类块级内容 */
-html.js [data-scrub="rise"]{
-  opacity:var(--p,0);
-  transform:translate3d(0,calc((1 - var(--p,0)) * 44px),0);
-}
-/* 预设 2：带一点模糊，像镜头对上焦。只给大标题用 ——
-   模糊很贵，铺到几十个元素上会明显掉帧 */
-html.js [data-scrub="blur"]{
-  opacity:var(--p,0);
-  transform:translate3d(0,calc((1 - var(--p,0)) * 30px),0);
-  filter:blur(calc((1 - var(--p,0)) * 6px));
-}
-/* 动画走完就把模糊摘掉，否则每一帧都要过一遍滤镜 */
-html.js [data-scrub="blur"].is-done{filter:none}
-/* 预设 3：段落逐段点亮。
-   刻意不做成 0 透明 —— "读过的段落暗下去"会让人以为内容没加载出来，
-   而且中文小字在低透明度下几乎不可读 */
-html.js [data-scrub="read"]{
-  opacity:calc(.26 + .74 * var(--p,0));
-}
-
-/* --- 大标题逐行上推 ---
-   行结构由 main.js 按 <br> 拆出来（中文没有词间空格，只能按行拆）。
-   和开场页一样【不做裁切】：裁切式遮罩在中途只露出字的上半截，
-   汉字横画集中在中部，被切一刀就是"半个字"。
-   改成"整行上浮 + 淡入"，字全程完整。
-   位移 0.42em 跟着字号走；行与行天然错落（下面那行更晚进入视口），
-   而且先到位的那行位置更高，两行不会撞在一起。 */
-.sec__title .ln,.contact__big .ln{display:block}
-.sec__title .ln__in,.contact__big .ln__in{display:block}
-html.js .sec__title .ln__in,
-html.js .contact__big .ln__in{
-  opacity:var(--p,0);
-  transform:translateY(calc((1 - var(--p,0)) * .42em));
-}
-
-/* --- 首屏退场 ---
-   滚过首屏时：KERRY 向上、任恺昱向下（名字被"拉开"），
-   人物后缩、光晕收掉，整块像被推远。
-   这些元素的位置是用独立的 translate 属性做居中的（见 .hero__word 注释），
-   transform 是空着的，所以这里放心用 transform，两者不打架。 */
-html.js .hero__stage{
-  transform:scale(calc(1 - .045 * var(--hero-p,0)));
-  opacity:calc(1 - .9 * var(--hero-p,0));
-}
-html.js .hero__word--top{transform:translate3d(0,calc(var(--hero-p,0) * -54px),0)}
-html.js .hero__word--bottom{transform:translate3d(0,calc(var(--hero-p,0) * 46px),0)}
-html.js .hero__portrait{
-  transform:translate3d(0,calc(var(--hero-p,0) * 30px),0)
-            scale(calc(1 - .05 * var(--hero-p,0)));
-}
-html.js .hero__glow{opacity:calc(1 - .85 * var(--hero-p,0))}
-
-/* --- 关于：左栏钉住，右栏滚过去 ---
-   苹果那种"左边论点不动、右边论据一段段走过去"的叙事节奏。
-   只在够宽的屏幕上开：窄屏是单栏堆叠，钉住反而会盖住后面的内容。 */
-@media (min-width:1001px){
-  .about__wrap{align-items:start}
-  .about__left{position:sticky;top:16vh}
-}
-
-/* --- 跑马灯：滚动响应那层已经去掉了（见 main.js 顶部那段说明）。
-   .marquee__inner 这个包装层连同 will-change 一并删除 ——
-   元素早就从 HTML 里拿掉了，留着规则只会误导后来的人。 */
-
-/* --- 联系：光晕随滚动涨起来 --- */
-html.js .contact__glow{
-  opacity:calc(.3 + .7 * var(--p,0));
-  transform:scale(calc(.82 + .18 * var(--p,0)));
-}
-
-/* ============================================================
-   响应式
-   ============================================================ */
-@media (max-width:1000px){
-  .about__wrap{grid-template-columns:1fr}
-  .stats__row{grid-template-columns:repeat(2,1fr)}
-  .cards{grid-template-columns:1fr}
-  /* 热爱区：窄屏左右并排会挤成一行行碎字，改成上下堆叠。
-     "左图右文"在单栏里没有意义，所以把 order 归零、回到 DOM 顺序：
-     文字在上、图片在下（三行一致）。
-     偶数行那条 order:-1 必须显式覆盖掉 —— 它的特异性更高，
-     不写的话第二行（赛车）会把图片顶到文字前面，三行就不齐了。
-     横向靠拢的位移也一并去掉 —— 竖排再左右滑会很怪。 */
-  .passion{grid-template-columns:1fr;gap:1.6rem}
-  .passion .passion__figure,
-  .passion:nth-child(even) .passion__figure{order:0;justify-self:stretch;max-width:none}
-  /* 注意：.passion__figure 的横向位移现在挂在 translate 上（不是 transform），
-     所以这里必须写 translate:none。写成 transform:none 会静默失效，
-     手机上照片会永远偏 28px，而且不像"坏了"，像"排版本来就歪"。 */
-  html.js .passion__body{transform:none}
-  html.js .passion__figure{translate:none}
-  /* 竖排不需要横向分层收敛，文字那四层的位移也一并去掉 */
-  html.js .passion__idx,
-  html.js .passion__title,
-  html.js .passion__en,
-  html.js .passion__text{transform:none}
-  .passion__text{max-width:56ch}
-  .passions__grid{gap:3.5rem}
-}
-@media (max-width:820px){
-  /* 竖屏空间紧张：把人物抬离底部信息区，名字收到人物身上，
-     否则超大字号会压住标语和「开放合作」标签 */
-  :root{
-    --hero-name-top:17vh;
-    --hero-name-bottom:25vh;
-    --hero-portrait-h:54vh;
-    --hero-portrait-bottom:22vh;
+/* An entrance lives on a child; its parent belongs to the exit scrub.
+   This avoids the animation taking ownership of a hover or magnet channel. */
+@media(prefers-reduced-motion:no-preference){
+  html.motion .portrait-halo{animation:breathe 7.5s ease-in-out infinite}
+  html.motion body:not(.is-hero):not(.hero-static) .hero-stage{opacity:0}
+  body.is-hero .hero .word text{
+    animation:letterUp .95s cubic-bezier(.16,1,.3,1) both;
+    animation-delay:calc(.22s + var(--i,0) * .07s);
   }
-  .nav__links,.nav__cta{display:none}
-  .nav__burger{display:block}
-  /* 首屏四周这几处小字在手机上原来只有 9.9~11.2px，偏小。
-     手机上视口窄、观看距离近，正文级信息不该低于 12px，
-     所以整体提一档（标签 +26%、徽章与滚动提示 +20%）。 */
-  .hero__eyebrow{top:5.25rem;letter-spacing:.2em;font-size:.78rem}
-  .hero__badge{font-size:.845rem;padding:.5rem 1rem}
-  .hero__scroll{font-size:.82rem}
-  .hero__tagline{font-size:1.16rem}
-  .hero__word--top{font-size:clamp(3.2rem,21vw,9rem)}
-  .hero__word--bottom{font-size:clamp(2.4rem,16vw,7rem)}
-  /* 描边宽度是目标可见粗细的两倍（内半会被填充盖住），
-     手机目标 1.5px 所以写 3px */
-  .hero__cn{-webkit-text-stroke-width:3px}
-  .hero__foot{flex-direction:column;align-items:center;text-align:center;gap:1rem;bottom:1.75rem}
-  .hero__meta{flex-direction:column;gap:.8rem}
-  /* ---------- 移动端的性能取舍 ----------
-     手机 GPU 是 TBDR 架构：全屏混合、背景模糊、大面积 filter 都要读回
-     整块帧缓冲，代价远高于桌面。下面这几条在手机上关掉/减弱，
-     视觉几乎看不出差别，但能明显减轻掉帧。
+  body.is-hero .hero-name{animation:nameIn 1.15s cubic-bezier(.16,1,.3,1) .5s both}
+  body.is-hero .portrait picture{animation:portraitIn 1.45s cubic-bezier(.16,1,.3,1) .34s both}
+  body.is-hero .roles{animation:fadeUp .9s var(--ease) .1s both}
+  body.is-hero .hero-note>p{animation:fadeUp .85s var(--ease) .62s both}
+  body.is-hero .note-action{animation:fadeUp .85s var(--ease) .9s both}
 
-     说明：这些在本地无头环境里量不出差异（tools/perf-scroll.mjs 显示
-     它们只占主线程开销的百分之几），因为瓶颈在显存带宽而不是主线程 ——
-     所以这里的取舍依据是"这类效果在 TBDR 上已知很贵"，不是本地实测。 */
+  html.motion .hero-stage{transform:scale(calc(1 - .045 * var(--hero-p,0)));opacity:calc(1 - .9 * var(--hero-p,0))}
+  html.motion .hero h1{transform:translate3d(0,calc(var(--hero-p,0) * -54px),0)}
+  html.motion .hero .intro{transform:translate3d(0,calc(var(--hero-p,0) * 46px),0)}
+  html.motion .hero .portrait{transform:translate3d(-50%,calc(var(--hero-p,0) * 30px),0) scale(calc(1 - .05 * var(--hero-p,0)))}
+  html.motion .hero-glow{opacity:calc(1 - .85 * var(--hero-p,0))}
 
-  /* 1. 颗粒层不用混合模式。5% 不透明度下 overlay 与普通叠加肉眼几乎无差，
-        但混合模式会让合成器每帧回读背景。 */
-  .grain{mix-blend-mode:normal;opacity:.045}
+  html.motion [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+  html.motion [data-reveal].is-in{opacity:1;transform:none}
+  html.motion .skills li i{transform:scaleX(0);transition:transform 1s var(--ease)}
+  html.motion .skills li.is-in i{transform:scaleX(1)}
 
-  /* 2. 导航吸顶时的毛玻璃换成更实的底色。backdrop-filter 在滚动时
-        要持续重算背景模糊，是手机上最典型的卡顿来源之一。 */
-  .nav.is-stuck{background:rgba(17,17,18,.94);backdrop-filter:none}
-
-  /* 3. 三处光晕本来就画的是 radial-gradient（自带柔和过渡），
-        再叠一层大半径 blur 属于重复劳动，手机上去掉。 */
-  .hero__glow{filter:none}
-  .hero__halo{filter:none}
-  .contact__glow{filter:none}
-
-  /* 4. 首屏整块（.hero__stage）每帧都在改 opacity + scale，
-        它是一个很大的合成组；手机 HUD 上别再给它额外加滤镜层。 */
-  .hero__glow,.hero__halo{will-change:auto}
-
-  .skills__list li{grid-template-columns:1fr;gap:.25rem}
-  .about__facts li{flex-direction:column;gap:.2rem}
-  .about__facts b{width:auto}
-  .foot__wrap{justify-content:center;text-align:center}
+  html.motion:not(.scrub-off) [data-scrub="rise"]{opacity:var(--p,0);transform:translate3d(0,calc((1 - var(--p,0)) * 44px),0)}
+  html.motion:not(.scrub-off) [data-scrub="read"]{opacity:calc(.26 + .74 * var(--p,0))}
+  html.motion:not(.scrub-off) .ln__in{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * .42em))}
+  html.motion:not(.scrub-off) .contact-glow{opacity:calc(.3 + .7 * var(--p,0));transform:scale(calc(.82 + .18 * var(--p,0)))}
+  html.motion [data-scrub]:has(:focus-visible){--p:1!important}
+  html.motion .frame{--dir:1}
+  html.motion .frame:nth-child(even){--dir:-1}
+  html.motion .print img{transform:translate3d(0,calc((1 - var(--p,1)) * 2%),0) scale(calc(1 + (1 - var(--p,1)) * .07));transition:scale .9s var(--ease)}
+  html.motion .print::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--red);transform:scaleX(var(--p,1));transform-origin:left}
 }
-/* 支持 svh 时用 svh 覆盖上面的 vh 值 */
-@supports (height:100svh){
-  @media (max-width:820px){
-    :root{
-      --hero-name-top:17svh;
-      --hero-name-bottom:25svh;
-      --hero-portrait-h:54svh;
-      --hero-portrait-bottom:22svh;
-    }
+@media(max-width:740px) and (prefers-reduced-motion:no-preference){
+  /* The single-column print now has its own --p. Never stack two opacity
+     ramps or a second 44px lift on the same image. Keep the text and
+     album control together, and make keyboard focus immediately readable. */
+  html.motion:not(.scrub-off) .frame[data-scrub="rise"]{opacity:1;transform:none}
+  html.motion:not(.scrub-off) .frame[data-scrub="rise"]>:is(.caption,.album-link,.print){
+    opacity:var(--p,1);
+    transform:translate3d(0,calc((1 - var(--p,1)) * 44px),0);
+  }
+  html.motion .frame .print:focus-visible{--p:1!important}
+}
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+  html.motion .frame-index{transform:translate3d(0,calc((1 - var(--p,1)) * 30px),0)}
+  html.motion .frame-title{transform:translate3d(0,calc((1 - var(--p,1)) * 22px),0)}
+  html.motion .caption [lang]{transform:translate3d(0,calc((1 - var(--p,1)) * 14px),0)}
+  html.motion .caption p{transform:translate3d(0,calc((1 - var(--p,1)) * 8px),0)}
+}
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+  /* Two adjacent cards approach from opposite directions. Let each use
+     strictly less than half the gutter, reserving space for the hover spring.
+     Continue the motion inside the existing cropped 107% image; 3.2% stays
+     within its 3.5% overscan. The caption and photo keep independent timing. */
+  html.motion .frames{--travel:clamp(0px,calc(var(--frame-gap) * .5 - max(5px,.45vw)),28px)}
+  html.motion .frame{--sweep:calc((1 - var(--p,1)) * var(--dir))}
+  html.motion .frame .caption{transform:translate3d(calc(-1 * var(--sweep) * var(--travel)),0,0)}
+  html.motion .frame .print{translate:calc(var(--sweep) * var(--travel)) 0;transition:translate .7s var(--ease),scale var(--duration,.3s) var(--curve,var(--ease))}
+  html.motion .frame .print img{translate:calc(var(--sweep) * min(3.2%,28px - var(--travel))) 0}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  html.motion .print:hover img{scale:1.045}
+  .frame{position:relative}
+  .frame::before{content:"";position:absolute;top:-5px;left:0;height:2px;width:0;background:var(--red);transition:width .7s var(--ease)}
+  .frame:hover::before{width:100%}
+  .frame-title{transition:color .35s}
+  .frame:hover .frame-title{color:#a44428}
+  .album-link,.feature{position:relative;transition:background-color .45s}
+  .album-link::before,.feature::before{position:absolute;bottom:-1px;left:0;width:0;height:2px;content:"";background:var(--red);transition:width .55s var(--ease)}
+  .feature:hover{background-color:#ffffff07}
+  .album-link:hover::before,.feature:hover::before{width:100%}
+  .feature h3{transition:color .35s,transform .38s var(--ease)}
+  .feature .medium{transition:color .35s,border-color .35s}
+  .feature:hover :is(h3,.medium){color:#ff7857;border-color:#ff512966}
+  .feature-image:hover>span{transform:translate(5px,-5px);transition:transform .54s var(--sp-pop),var(--pop),translate .28s var(--ease),color .35s,background-color .25s,border-color .25s}
+  .feature-image:active>span{transform:translate(2px,-2px);transition:transform .12s var(--sp-tap),var(--pop),translate .28s var(--ease),color .35s}
+  .skills li b,.skills li span{transition:color .35s,transform .3s cubic-bezier(.34,1.3,.64,1)}
+  .skills li:hover :is(b,span){transform:translateX(.8rem);transition:color .35s,transform .54s var(--sp-pop)}
+  .skills li:hover b{color:#ab310c}
+  /* The fixed clickable pill owns two aligned skins. The second reveals
+     its colour bottom-up; both travel with the same single spring. */
+  .magnet.pill{--base-fill:var(--ink);--over-fill:var(--red)}
+  .cover-copy .magnet.pill,.feature .magnet.pill{--base-fill:var(--red);--over-fill:var(--paper)}
+  .magnet.pill::before{background:var(--base-fill)}
+  .magnet.pill::after{
+    content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+    scale:var(--size,none);translate:var(--pull);transform:translateY(var(--lift-button,0px));
+    background:var(--over-fill);clip-path:inset(100% 0 0);
+    transition:var(--pop),translate var(--pull-time) var(--ease),transform var(--duration) var(--curve),clip-path .45s var(--ease);
+  }
+  .magnet.pill:is(:hover,:focus-visible)::after{clip-path:inset(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .grain,.cursor,.welcome__shards{display:none}
+  .mast.is-hidden:not(.open):not(:has(:focus-visible)){transform:none}
+  .welcome__ch{opacity:1!important;transform:none!important}
+}
+
+/* The fixed mast is tucked behind the top edge until the transition from the
+   cover reaches 98%. Keep precisely one header of real layout space. */
+html.motion .mast{position:fixed;inset-inline:0}
+html.motion body:not(.lost) main{padding-top:var(--head);scroll-margin-top:calc(-1 * (var(--head) + 15px))}
+body.at-welcome .progress{opacity:0}
+body.at-welcome .mast:not(.open):not(:has(:focus-visible)){transform:translateY(-105%);opacity:0;pointer-events:none}
+.note-action{display:flex;align-items:center;gap:clamp(4px,.9vw,16px)}
+.hero-scroll{width:44px;min-height:44px;justify-content:center;border-radius:50%;color:inherit}
+.hero-scroll svg{width:11px;height:24px}
+.hero-scroll .button-face{justify-content:center}
+@media(max-width:740px) and (orientation:portrait){
+  .note-action{flex-direction:column-reverse;align-items:flex-end}
+  .hero-scroll{background:#17181690}
+  .hero-note .hero-scroll{color:var(--paper)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hero-scroll{--up:1;--down:.96}
+  .hero-scroll:is(:hover,:focus-visible){--lift-button:5px;color:#aa350e}
+  .hero-scroll:active{--lift-button:1px}
+  .foot a:hover{color:#ff7957}
+  .lost .actions a{--up:1.045;--down:.955}
+  .lost .actions .text-link{--up:1.045;--down:.955}
+  .lost .actions .text-link:hover{color:var(--ink)}
+  .mast .available,.address a,.lost .actions a{isolation:isolate;position:relative}
+  .mast .available::before,.address a::before,.lost .actions a::before{
+    position:absolute;content:"";inset:0;z-index:-1;pointer-events:none;clip-path:inset(100% 0 0);
+    background:#fff7e866;transition:clip-path .45s var(--ease),var(--pop),translate .28s var(--ease);
+  }
+  .mast .available::before{inset:0 -.6em;border-radius:100px;background:#ff51292b}
+  .address a::before{inset:0 -.15em;border-radius:.2em}
+  .lost .actions a::before{background:var(--red);border-radius:inherit}
+  .lost .actions .text-link::before{inset:0 -.45em}
+  :is(.mast .available,.address a,.lost .actions a):is(:hover,:focus-visible)::before{clip-path:inset(0)}
+}
+
+/* A film and a live demo form a diptych. Only the still has a moving edge;
+   the playing frame and native controls always stay flat and unobstructed. */
+.film{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);
+  gap:4.5vw;align-items:center;margin:clamp(42px,5vw,100px) 0;
+  padding-bottom:clamp(42px,5vw,100px);border-bottom:1px solid #535450;
+}
+.film-copy h3{font-size:clamp(35px,4vw,88px);letter-spacing:-.07em;line-height:1.25;margin:.35em 0 .4em}
+.film-copy h3 span{color:#ff704c;margin-inline:.09em}
+.film-intro{font-size:clamp(16px,1.27vw,25px);line-height:1.78;color:#cccfc5;text-wrap:balance;max-width:22em}
+.film-score{display:flex;align-items:center;gap:1em;margin-top:clamp(21px,2.5vw,54px);color:#dbdbd3;font-size:clamp(14px,1.1vw,22px)}
+.film-score svg{width:clamp(65px,7vw,145px);color:#ff704c;overflow:visible}
+.film-stage{position:relative;aspect-ratio:16/9;min-width:0;background:#10110f;isolation:isolate}
+.film-stage video{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:16/9}
+.film-stage video:focus-visible,.film-cover:focus-visible{outline:3px solid #ff7857;outline-offset:4px}
+.film-cover{
+  position:absolute;inset:0;display:flex;align-items:end;width:100%;height:100%;padding:clamp(12px,2vw,42px);
+  background:linear-gradient(19deg,#120c09a8,transparent 39%);scale:none;--up:1;--down:1;
+}
+.film-action{
+  display:inline-flex;align-items:center;gap:.55em;border-radius:5em;min-height:46px;
+  font-size:clamp(15px,1.18vw,24px);font-weight:650;line-height:1.2;
+  padding:.84em 1.36em .84em 1.1em;background:var(--paper);color:var(--ink);
+}
+.film-action svg{width:1.3em;height:1.3em}
+.film-failure{position:absolute;inset:0 0 auto;background:#171816ec;color:var(--paper);padding:.55em .9em;font-size:15px}
+.film-failure a{display:inline-block;text-underline-offset:.2em;text-decoration:underline;padding:.4em;color:#ff9a7d}
+@media(max-width:1020px){
+  .film{gap:3.5vw;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+}
+@media(max-width:820px){
+  .film{grid-template-columns:1fr;gap:24px}
+  .film-intro{max-width:none}
+  .film-score{margin-top:14px;font-size:14px}
+  .film-action{padding:.73em 1.15em .73em .92em;min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html.motion:not(.scrub-off) .film{--arc:var(--p,1)}
+  html.motion:not(.scrub-off) .film-score path{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--arc))}
+  html.motion:not(.scrub-off) .film-copy{translate:0 calc(22px * (1 - var(--arc)));opacity:calc(.48 + .52 * var(--arc))}
+  html.motion:not(.scrub-off) .film-stage:has(.film-cover:not([hidden])):not(:focus-within){
+    clip-path:ellipse(117% calc(84% + 58% * var(--arc)) at 50% 122%);
+  }
+  .film-action{
+    translate:var(--pull-x,0) var(--pull-y,0);scale:var(--icon-size,1);
+    transition:scale var(--duration,.32s) var(--curve,var(--ease)),translate .3s var(--ease),background-color .25s;
   }
 }
-@media (max-width:520px){
-  .stats__row{grid-template-columns:1fr 1fr}
-  .stat__num{font-size:2.4rem}
-  /* 这条不能省：上面的 .stat__num 写在后面，会盖掉 --cn 那一档，
-     于是「江苏无锡」用数字的字号，4 个字撑破格子换行。 */
-  .stat__num--cn{font-size:clamp(1.5rem,8vw,2.4rem)}
+@media(hover:hover){
+  .film-cover:hover .film-action{background:var(--red)}
 }
-
-/* ---------- 无障碍：尊重系统"减少动态效果" ---------- */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .grain{display:none}
-  html.js [data-reveal]{opacity:1;transform:none}
-  html.js .hero__eyebrow,
-  html.js .hero__word,
-  html.js .hero__portrait{opacity:1}
-  /* 底部三件套、KERRY 的每个字母现在都是各自入场的，兜底也要覆盖到，
-     否则关掉动效后它们会停在 opacity:0 —— 动画可以没有，内容不能没有。 */
-  html.js .hero__tagline,
-  html.js .hero__meta > *,
-  html.js .hero__word--top > span{opacity:1;transform:none}
-  .hero__halo{animation:none;opacity:1}
-  /* 欢迎页的文字揭示也一并跳过，直接显示 */
-  .welcome__top,.welcome__label,.welcome__foot{opacity:1}
-  .welcome__line > span{opacity:1;transform:none}
-
-  /* 滚动动效全部让位：一律显示在终态。
-     main.js 在 reduce 下也会把 --p 直接写成 1（双保险）：
-     两条路只要有一条生效，内容就不会停在透明状态。 */
-  html.js [data-scrub],
-  html.js .sec__title .ln__in,
-  html.js .contact__big .ln__in,
-  html.js .hero__stage,
-  html.js .hero__word--top,
-  html.js .hero__word--bottom,
-  html.js .hero__portrait,
-  html.js .hero__glow,
-  html.js .contact__glow{
-    opacity:1!important;transform:none!important;filter:none!important;
-  }
-  html.js .skills__list i{transform:scaleX(1)!important}
-  /* 热爱区的照片：直接显示在终态（原大小、细线铺满） */
-  html.js .passion__figure img{transform:none!important}
-  html.js .passion__figure{translate:none!important}
-  .passion__figure::after{transform:scaleX(1)!important}
-}
-
-/* ---------- 兜底：滚动动效初始化失败 ----------
-   main.js 的装配过程包在 try 里，出错就加 .scrub-off。
-   这条规则必须放在最后，优先级也要够，才能压住上面所有动效声明。
-   宁可没有动画，也不能让人看到一片空白。 */
-html.scrub-off [data-scrub],
-html.scrub-off .sec__title .ln__in,
-html.scrub-off .contact__big .ln__in,
-html.scrub-off .hero__stage,
-html.scrub-off .hero__word--top,
-html.scrub-off .hero__word--bottom,
-html.scrub-off .hero__portrait,
-html.scrub-off .hero__glow,
-html.scrub-off .contact__glow{
-  opacity:1!important;transform:none!important;filter:none!important;
-}
-html.scrub-off .skills__list i{transform:scaleX(1)!important}
-html.scrub-off .passion__figure img{transform:none!important}
-html.scrub-off .passion__figure{translate:none!important}
-html.scrub-off .passion__figure::after{transform:scaleX(1)!important}

@@ -29,16 +29,15 @@ console.log(`正常脚本：退出码 ${good.code}  ${good.code === 0 ? '✓ 通
       不是随便塞个乱字符，而是复现这次真正踩到的那一类：
       同一作用域里重复声明同名变量。它比"少个括号"更阴险 ——
       文件看起来完全正常，只是运行时不执行。 */
-const bad = orig.replace(
-  "    const mouse = { x: 0, y: 0, has: false };",
-  "    const mouse = { x: 0, y: 0, has: false };\n    let mouse = 1;   // 重复声明\n");
-if (bad === orig) {
-  console.log('  ✗ 没能注入（锚点没找到），这次自检不成立');
-  process.exit(1);
+// 用独立的块级作用域触发重复声明，不依赖页面里某个变量或缩进。
+const bad = orig + '\n{ const duplicate = 0; let duplicate = 1; }\n';
+let r;
+try {
+  writeFileSync(FILE, bad, 'utf8');
+  r = runBuild();
+} finally {
+  writeFileSync(FILE, orig, 'utf8');
 }
-writeFileSync(FILE, bad, 'utf8');
-const r = runBuild();
-writeFileSync(FILE, orig, 'utf8');
 
 const caught = r.code !== 0 && /语法错误/.test(r.out);
 console.log(`注入重复声明后：退出码 ${r.code}  ${caught ? '✓ 被拦住了' : '✗ 没拦住'}`);

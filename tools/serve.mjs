@@ -12,6 +12,7 @@
  */
 import http from 'node:http';
 import { networkInterfaces } from 'node:os';
+import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,6 +85,32 @@ const server = http.createServer(async (req, res) => {
     const st = await stat(full);
     if (st.isDirectory()) { res.writeHead(302, { Location: path + '/' }).end(); return; }
 
+    // Support native seeking in the portfolio film, including Safari's range probe.
+    if (extname(full).toLowerCase() === '.mp4') {
+      const headers = { 'Content-Type':'video/mp4', 'Accept-Ranges':'bytes', 'Cache-Control':'no-cache' };
+      const range = /^bytes=(\d*)-(\d*)$/i.exec(req.headers.range || '');
+      let start = 0, end = st.size - 1;
+      if (range && (range[1] || range[2])) {
+        if (!range[1]) start = Math.max(0, st.size - Number(range[2]));
+        else {
+          start = Number(range[1]);
+          if (range[2]) end = Math.min(end, Number(range[2]));
+        }
+        if (start > end) {
+          res.writeHead(416, { ...headers, 'Content-Range':'bytes */' + st.size }).end();
+          return;
+        }
+        headers['Content-Range'] = `bytes ${start}-${end}/${st.size}`;
+      }
+      headers['Content-Length'] = end - start + 1;
+      res.writeHead(headers['Content-Range'] ? 206 : 200, headers);
+      if (req.method === 'HEAD') return res.end();
+      const stream = createReadStream(full, { start, end });
+      res.on('close', () => stream.destroy());
+      stream.on('error', () => res.destroy());
+      stream.pipe(res);
+      return;
+    }
     const body = await readFile(full);
     res.writeHead(200, {
       'Content-Type': MIME[extname(full).toLowerCase()] || 'application/octet-stream',
