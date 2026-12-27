@@ -109,6 +109,16 @@ async function hashOf(rel) {
   return createHash('sha1').update(buf).digest('hex').slice(0, 8);
 }
 
+// Keep the preload and both font faces on one URL when new copy adds glyphs.
+const fontFile = 'noto-sans-sc-subset.woff2';
+const fontVersion = await hashOf('assets/fonts/' + fontFile);
+if (!fontVersion) throw new Error('Missing Chinese font subset.');
+const versionFont = text => text.replaceAll(/noto-sans-sc-subset\.woff2(?:\?gallery)?/g,
+  fontFile + '?v=' + fontVersion);
+for (const sheet of ['style.css', 'photos.css']) {
+  const file = path.join(DIST, 'assets/css', sheet);
+  await writeFile(file, versionFont(await readFile(file, 'utf8')));
+}
 const CSS_V = await hashOf('assets/css/style.css');
 const JS_V = await hashOf('assets/js/main.js');
 const PHOTO_CSS_V = await hashOf('assets/css/photos.css');
@@ -223,7 +233,7 @@ for (const file of ['index.html', '404.html', 'photos.html']) {
   let html = await readFile(p, 'utf8');
   const before = html;
   const canonical = BASE + '/' + (file === 'photos.html' ? file : '');
-  html = html
+  html = versionFont(html)
     .replace(/(content=")assets\/img\/og\.jpg(")/g, `$1${BASE}/assets/img/og.jpg$2`)
     .replace('</head>', `<link rel="canonical" href="${canonical}">\n`
       + `<meta property="og:url" content="${canonical}">\n</head>`);

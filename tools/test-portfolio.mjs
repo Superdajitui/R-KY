@@ -35,6 +35,9 @@ await withBrowser({ live }, async (browser, base) => {
       const rect = query => document.querySelector(query).getBoundingClientRect();
       const title = document.querySelector('#welcome-title');
       const portrait = document.querySelector('.portrait img');
+      const circuit = document.getElementById('tianyin');
+      const circuitLinks = [...circuit.querySelectorAll('a')];
+      const compact = matchMedia('(max-width:820px), (max-width:1100px) and (max-height:500px) and (orientation:landscape) and (hover:none) and (pointer:coarse)').matches;
       const loaded = all('img[src]');
       await Promise.all(loaded.map(img => { img.loading = 'eager'; return img.decode(); }));
       const ids = all('[id]').map(el => el.id);
@@ -44,6 +47,15 @@ await withBrowser({ live }, async (browser, base) => {
         content:body.join(' '), doc:document.documentElement.scrollWidth,
         title:title.innerText.replace(/\s/g,''),
         entry:rect('#enter').bottom <= innerHeight,
+        circuit:document.querySelector('#work article') === circuit &&
+          document.querySelector('#motorsport .album-link').hash === '#tianyin' &&
+          rect('#tianyin').bottom < rect('#wuxi').top &&
+          rect('#tianyin .feature-image').right <= innerWidth &&
+          (compact ? rect('#tianyin .feature-copy').bottom < rect('#tianyin .feature-image').top :
+            rect('#tianyin .feature-image').right < rect('#tianyin .feature-copy').left) &&
+          circuit.querySelector('img').naturalWidth > 0 &&
+          circuitLinks.every(a => a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer')),
+        circuitURLs:circuitLinks.map(a => a.href),
         film:Math.abs(rect('#wuxi-player').width / rect('#wuxi-player').height - 16/9) < .005 &&
           rect('#wuxi-player').right <= innerWidth && rect('#wuxi').bottom < rect('#aurora').top &&
           (innerWidth > 820 ? rect('.film-copy').right < rect('#wuxi-player').left :
@@ -73,6 +85,12 @@ await withBrowser({ live }, async (browser, base) => {
     assert.match(state.title, /欢迎来到我的个人网站/);
     assert(state.scrollCue, 'Scroll link outside welcome at ' + width);
     assert(state.film, 'Film layout at ' + width);
+    assert(state.circuit, 'Campus circuit layout and entry at ' + width);
+    assert.deepEqual(state.circuitURLs, [
+      'https://superdajitui.github.io/tianyin-lake-circuit/',
+      'https://superdajitui.github.io/tianyin-lake-circuit/',
+      'https://github.com/Superdajitui/tianyin-lake-circuit'
+    ]);
     assert(state.entry && state.hero && state.framing && state.font && state.unique && state.local);
     assert.equal(state.gallery, 4);
     assert.equal(state.removed, 0);
@@ -164,6 +182,20 @@ await withBrowser({ live }, async (browser, base) => {
     console.log('✓', width + '×' + height, 'welcome, portrait, controls, links, images, font, subpath');
     await p.close();
   }
+
+  // Translating the fragment target during its entrance offsets the native jump.
+  const circuit = await open(390,844,{ hash:'#motorsport' });
+  await circuit.tap('#motorsport .album-link');
+  await circuit.waitForFunction(() => location.hash === '#tianyin' &&
+    Number(getComputedStyle(document.getElementById('tianyin')).opacity) > .99 &&
+    Math.abs(document.getElementById('tianyin').getBoundingClientRect().top -
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 2, {timeout:5000});
+  assert(await circuit.$eval('#tianyin .pill', a => {
+    const box = a.getBoundingClientRect();
+    return a.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2));
+  }));
+  await circuit.close();
+  console.log('✓ Motorsport to Tianyin Lake, project links and layout');
 
   // A tap highlights just the value, not its caption or the page position.
   const facts = await open(390,844,{ hash:'#stats', reduced:true });
@@ -286,7 +318,7 @@ await withBrowser({ live }, async (browser, base) => {
   const noJS = await open(390,844,{ scripts:false });
   assert.equal(await noJS.evaluate(() => {
     const visible = el => el.getBoundingClientRect().height > 0;
-    return [...document.querySelectorAll('#enter,#menu a,.portrait img,.address a,#color-grading')].every(visible);
+    return [...document.querySelectorAll('#enter,#menu a,.portrait img,.address a,#color-grading,#tianyin a')].every(visible);
   }), true);
   assert.equal(await noJS.$eval('#wuxi-player', v => v.controls && v.preload === 'none' && !v.autoplay),true);
   await noJS.click('#color-grading');
