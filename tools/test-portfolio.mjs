@@ -299,7 +299,10 @@ await withBrowser({ live }, async (browser, base) => {
     // Play through rather than seeking beyond a browser's partial buffer.
     await cinema.$eval('#wuxi-player', v => { v.currentTime = .05; v.playbackRate = 3; });
     await cinema.keyboard.press('Space');
-    await cinema.waitForSelector('.film-cover:not([hidden])');
+    // On Pages the 5 MB stream can take longer than the default 30 seconds.
+    // The error fallback also restores the cover, so verify the actual ending.
+    await cinema.waitForSelector('.film-cover:not([hidden])', {timeout:live ? 180000 : 30000});
+    assert(await cinema.$eval('#wuxi-player', v => v.ended && !v.error), 'Wuxi film did not finish');
     await cinema.$eval('#wuxi-player', v => { v.playbackRate = 1; });
     await cinema.tap('.film-cover');
     await cinema.waitForFunction(() => {
